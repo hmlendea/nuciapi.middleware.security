@@ -35,6 +35,8 @@ Security middleware for ASP.NET Core APIs that validates request headers, reject
 - [Data Formats and Protocols](#data-formats-and-protocols)
 - [Contributing](#contributing)
 - [Code of Conduct](#code-of-conduct)
+- [Security](#security)
+- [Support](#support)
 - [Related Projects](#related-projects)
 - [Project Engagement](#project-engagement)
 - [License](#license)
@@ -254,6 +256,16 @@ See the [Contributing Guidelines](./CONTRIBUTING.md) for details on how to repor
 ## 📜 Code of Conduct
 
 See the [Code of Conduct](./CODE_OF_CONDUCT.md) for the standards of conduct expected in all project spaces.
+
+## 🔒 Security
+
+NuciAPI.Middleware.Security is security-focused middleware that validates request headers, rejects replayed requests, and blocks recognised scanner traffic with temporary IP bans.
+
+For information on reporting security vulnerabilities, see the [Security Policy](./SECURITY.md).
+
+## 💬 Support
+
+For support, please [open an issue](https://github.com/hmlendea/nuciapi.middleware.security/issues).
 
 ## 🔗 Related Projects
 

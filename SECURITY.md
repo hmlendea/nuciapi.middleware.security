@@ -1,23 +1,25 @@
 # Security Policy
 
-This policy covers security vulnerabilities in NuciAPI.Middleware.Security, a security-focused ASP.NET Core middleware package. The latest maintained release is version 1.0.6, distributed through NuGet and GitHub Releases. Please report vulnerabilities privately so they can be validated and remediated before public disclosure.
+This policy covers security vulnerabilities in NuciAPI.Middleware.Security, a security-focused ASP.NET Core middleware package distributed through NuGet and GitHub Releases. The latest maintained version is 1.0.7. Please report vulnerabilities privately so they can be validated and remediated before public disclosure.
 
 ## 📑 Table of Contents
 
-- [Table of Contents](#-table-of-contents)
 - [Supported Versions](#supported-versions)
 - [Reporting a Vulnerability](#reporting-a-vulnerability)
 - [Scope](#scope)
 - [Disclosure Policy](#disclosure-policy)
+- [Automated Security Scanning](#automated-security-scanning)
 
 ## 🛡️ Supported Versions
 
 Use this table to indicate which project versions currently receive security maintenance.
+<!-- `Latest version` is literal text and must not be replaced with a version number. -->
 
 | Version | Distribution Channel | Supported |
 |---------|--------------------|-----------|
-| 1.0.6 | NuGet | ✅ |
-| 1.0.6 | GitHub Releases | ✅ |
+| Latest version | NuGet | ✅ |
+| Latest version | GitHub Releases | ✅ |
+| Latest version | Unofficial third-party distribution channels | ❌ |
 | Preceding versions | Any distribution channel | ❌ |
 
 ## 🚨 Reporting a Vulnerability
@@ -30,9 +32,14 @@ To report a vulnerability:
 
 ## 📌 Scope
 
+The original maintainers are not responsible for changes, modifications, or security issues introduced by downstream forks.
+
 The subsequent report categories are in scope for this repository:
-- Request header validation and replay-protection logic
-- Scanner detection, request blocking, and temporary IP-ban logic
+- Request header validation logic
+- Replay-protection logic
+- Scanner detection logic
+- Request blocking logic
+- Temporary IP-ban logic
 
 The subsequent categories are out of scope unless explicitly stated to the contrary:
 - Vulnerabilities in applications or infrastructure that consume this package
