@@ -11,7 +11,6 @@ Security middleware for ASP.NET Core APIs that validates request headers, reject
 
 ## 📑 Table of Contents
 
-- [Table of Contents](#table-of-contents)
 - [Capabilities](#capabilities)
 - [Usage](#usage)
 - [Known Limitations](#known-limitations)
@@ -28,6 +27,7 @@ Security middleware for ASP.NET Core APIs that validates request headers, reject
   - [Continuous Integration](#continuous-integration)
   - [Release](#release)
   - [Dependencies](#dependencies)
+- [GitHub Actions](#github-actions)
 - [Project Structure](#project-structure)
   - [Projects and Packages](#projects-and-packages)
   - [Directories](#directories)
@@ -35,9 +35,9 @@ Security middleware for ASP.NET Core APIs that validates request headers, reject
 - [Data Formats and Protocols](#data-formats-and-protocols)
 - [Contributing](#contributing)
 - [Code of Conduct](#code-of-conduct)
+- [Related Projects](#related-projects)
 - [Security](#security)
 - [Support](#support)
-- [Related Projects](#related-projects)
 - [Project Engagement](#project-engagement)
 - [License](#license)
 
@@ -208,6 +208,15 @@ Before publishing, configure a NuGet.org Trusted Publishing policy for owner `hm
 | `NUnit` | 4.5.1 | Test | Provides the unit-testing framework. |
 | `NUnit3TestAdapter` | 6.2.0 | Test | Integrates NUnit discovery and execution with the .NET test host. |
 
+## ⚙️ GitHub Actions
+
+| Workflow | Purpose | What it does |
+|----------|---------|--------------|
+| [.NET](https://github.com/hmlendea/nuciapi.middleware.security/blob/master/.github/workflows/dotnet.yml) | Builds and tests the solution on pushes and pull requests targeting `master`. | Restores dependencies, compiles the solution, and executes the unit tests. |
+| [Security](https://github.com/hmlendea/nuciapi.middleware.security/blob/master/.github/workflows/security.yml) | Scans for vulnerable packages and runs CodeQL analysis. | Runs `dotnet list package --vulnerable`, initialises and builds with CodeQL, then performs analysis; also runs on a weekly schedule. |
+| [GitHub Release](https://github.com/hmlendea/nuciapi.middleware.security/blob/master/.github/workflows/github-release.yml) | Packages a release when a GitHub release is published. | Packs the `NuciAPI.Middleware.Security` NuGet package asset and appends its SHA256 checksum to the release notes. |
+| [NuGet.org Release](https://github.com/hmlendea/nuciapi.middleware.security/blob/master/.github/workflows/nuget-release.yml) | Publishes the package to NuGet.org when a GitHub release is published. | Publishes the package via NuGet Trusted Publishing with GitHub Actions OIDC. |
+
 ## 🗂️ Project Structure
 
 The solution separates the distributable middleware library from its NUnit test project.
@@ -218,12 +227,16 @@ The solution separates the distributable middleware library from its NUnit test 
 |---------|------|---------|
 | [NuciAPI.Middleware.Security](./NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj) | NuGet library | Implements header validation, replay protection, and scanner protection. |
 | [NuciAPI.Middleware.Security.UnitTests](./NuciAPI.Middleware.Security.UnitTests/NuciAPI.Middleware.Security.UnitTests.csproj) | NUnit test project | Verifies middleware registration, validation, replay detection, and scanner filtering. |
+| [NuciAPI.Middleware.Security.ArchitectureTests](./NuciAPI.Middleware.Security.ArchitectureTests/NuciAPI.Middleware.Security.ArchitectureTests.csproj) | Architecture test project | Verifies dependency rules and project/source file conventions. |
 
 ### Directories
 
 | Directory | Purpose |
 |-----------|---------|
 | [`.github/workflows`](./.github/workflows) | Contains continuous integration, GitHub Release, and NuGet.org publication automation. |
+| [`NuciAPI.Middleware.Security`](./NuciAPI.Middleware.Security) | Contains the middleware library source. |
+| [`NuciAPI.Middleware.Security.UnitTests`](./NuciAPI.Middleware.Security.UnitTests) | Contains the NUnit unit tests. |
+| [`NuciAPI.Middleware.Security.ArchitectureTests`](./NuciAPI.Middleware.Security.ArchitectureTests) | Contains the architecture tests. |
 
 ## 🏗️ Architecture
 
@@ -259,6 +272,12 @@ See the [Contributing Guidelines](./CONTRIBUTING.md) for details on how to repor
 
 See the [Code of Conduct](./CODE_OF_CONDUCT.md) for the standards of conduct expected in all project spaces.
 
+## 🔗 Related Projects
+
+- [NuciAPI.Middleware](https://github.com/hmlendea/nuciapi.middleware): Base middleware package used by this library.
+- [NuciAPI.Middleware.ExceptionHandling](https://github.com/hmlendea/nuciapi.middleware.exceptionhandling): Companion middleware for central exception handling.
+- [NuciAPI.Middleware.Logging](https://github.com/hmlendea/nuciapi.middleware.logging): Companion middleware for API request logging.
+
 ## 🔒 Security
 
 NuciAPI.Middleware.Security is security-focused middleware that validates request headers, rejects replayed requests, and blocks recognised scanner traffic with temporary IP bans.
@@ -269,15 +288,9 @@ For information on reporting security vulnerabilities, see the [Security Policy]
 
 For support, please [open an issue](https://github.com/hmlendea/nuciapi.middleware.security/issues).
 
-## 🔗 Related Projects
-
-- [NuciAPI.Middleware](https://github.com/hmlendea/nuciapi.middleware): Base middleware package used by this library.
-- [NuciAPI.Middleware.ExceptionHandling](https://github.com/hmlendea/nuciapi.middleware.exceptionhandling): Companion middleware for central exception handling.
-- [NuciAPI.Middleware.Logging](https://github.com/hmlendea/nuciapi.middleware.logging): Companion middleware for API request logging.
-
 ## 💝 Project Engagement
 
-Discovered a problem or have a suggestion? [Open an issue](https://github.com/hmlendea/nuciapi.middleware.security/issues)!
+Discovered a problem with NuciAPI.Middleware.Security or have a suggestion for it? [Open an issue](https://github.com/hmlendea/nuciapi.middleware.security/issues)!
 
 If you find this project useful, consider [funding it](https://hmlendea.go.ro/funding) or starring ⭐️ it on GitHub!
 
@@ -286,4 +299,4 @@ If you find this project useful, consider [funding it](https://hmlendea.go.ro/fu
 ## 📄 License
 
 This project is being distributed under the `GNU General Public License version 3` or later.
-See [LICENSE](./LICENSE) for further information.
+See [LICENSE](./LICENSE) for additional information.
