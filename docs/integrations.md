@@ -1,0 +1,28 @@
+# Integrations
+
+## Integrated external systems
+
+| Integration | Compatibility | Purpose | Required |
+|-------------|---------------|---------|----------|
+| `NuciAPI.Middleware` | 2.0.2 | Base middleware contract and `NuciApiHeaderNames` header names | Yes |
+| `NuciWeb.HTTP` | 1.7.1 | Default client-IP hostname resolution via `NetworkUtils.GetHostnames` | Yes (public constructor path) |
+| ASP.NET Core | net10.0 | Middleware pipeline, `HttpContext`, `IMemoryCache`, DI | Yes |
+| `IMemoryCache` | process-local | Replay nonce + IP ban storage | Yes |
+| `NetworkUtils.GetHostnames` | network utility | Hostname lookup from client IP; no network call by library itself | Optional per request (scanner) |
+
+## Authentication / authorisation
+
+The library performs no authentication or authorisation. It validates structural header formats, temporal freshness, duplicate requests, and scanner signatures; consumers own real authN/authZ.
+
+## External integrations not used
+
+- No database, message bus, external HTTP client, observability sink, or logging provider is configured by the package.
+- Package does not transmit personal data to maintainers or external services (see root `PRIVACY.md`).
+
+## Integration boundaries
+
+Direction | Boundary | Contract |
+|----------|----------|----------|
+| Inbound registration | `Add*` / `Use*` extension methods | ASP.NET Core `IServiceCollection` / `IApplicationBuilder` pipeline |
+| Outbound lookup | Hostname resolver | `Func<string, List<string>>`, default `NetworkUtils.GetHostnames` |
+| Outbound state | `IMemoryCache` | Boolean transient entries with fixed absolute expiries |

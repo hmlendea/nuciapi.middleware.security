@@ -1,0 +1,92 @@
+# Components
+
+Per-component deep dives. For component responsibilities and dependencies, see root [`ARCHITECTURE.md`](../ARCHITECTURE.md); this file adds implementation detail.
+
+## `NuciApiMiddlewareSecurityExtensions`
+
+- Namespace: `NuciAPI.Middleware.Security`.
+- Kind: `public static class`.
+- Public API:
+  - `IServiceCollection AddNuciApiScannerProtection(IServiceCollection services)` → calls `services.AddMemoryCache()`.
+  - `IServiceCollection AddNuciApiReplayProtection(IServiceCollection services)` → calls `services.AddMemoryCache()`.
+  - `IApplicationBuilder UseNuciApiHeaderValidation(IApplicationBuilder app)` → `app.UseMiddleware<HeaderValidationMiddleware>()`.
+  - `IApplicationBuilder UseNuciApiScannerProtection(IApplicationBuilder app)` → `app.UseMiddleware<ScannerProtectionMiddleware>()`.
+  - `IApplicationBuilder UseNuciApiReplayProtection(IApplicationBuilder app)` → `app.UseMiddleware<ReplayProtectionMiddleware>()`.
+
+## `HeaderValidationMiddleware`
+
+- Kind: `internal sealed class`, derives from `NuciApiMiddleware`.
+- Constructor: `RequestDelegate next`.
+- Overrides: `InvokeAsync(HttpContext)`.
+- Steps:
+  1. `ValidateClientId(context)`.
+  2. `ValidateRequestId(context)`.
+  3. `ValidateTimestamp(context)`.
+  4. `await Next(context)`.
+- Uses `NuciApiHeaderNames` from `NuciAPI.Middleware`.
+
+## `ReplayProtectionMiddleware`
+
+- Kind: `internal sealed class`, derives from `NuciApiMiddleware`.
+- Constructor: `RequestDelegate next, IMemoryCache memoryCache` with `ArgumentNullException` guard.
+- Overrides: `InvokeAsync(HttpContext)`.
+- Steps:
+  1. Read `ClientId`, `RequestId`, `Timestamp` headers (parses timestamp without format re-validation).
+  2. Compute `difference = DateTimeOffset.UtcNow - timestamp`.
+  3. Throw `BadHttpRequestException` if `difference` outside `± five minutes`.
+  4. Claim `nonce:{clientId}:{requestId}:{path}` via `memoryCache.GetOrCreate` with absolute expiry = five minutes.
+  5. Throw `RequestAlreadyProcessedException(requestId)` on existing key.
+  6. `await Next(context)`.
+
+## `ScannerProtectionMiddleware`
+
+- Kind: `internal sealed class`, derives from `NuciApiMiddleware`.
+- Public constructor: `RequestDelegate next, IMemoryCache memoryCache` → delegates to internal constructor with `NetworkUtils.GetHostnames`.
+- Internal constructor: `RequestDelegate next, IMemoryCache memoryCache, Func<string, List<string>> hostnameResolver`.
+- Overrides: `InvokeAsync(HttpContext)`.
+- Internal state:
+  - `private readonly IMemoryCache memoryCache`.
+  - `private readonly Func<string, List<string>> hostnameResolver`.
+  - `private static readonly TimeSpan BanDuration = TimeSpan.FromHours(10)`.
+  - `private static readonly string[] SafeVerbs = ["POST","GET","PUT","DELETE","PATCH"]`.
+  - Static arrays: `ForbiddenUserAgentKeywords`, `ForbiddenClientHintsKeywords`, `ForbiddenFromHeaders`, `ForbiddenHostnames`, `ForbiddenResourcePatterns`, `ForbiddenQueryPatterns`.
+- Flow:
+  1. `clientIpAddress = GetClientIpAddress(context)`.
+  2. If `IsIpAddressBanned` → `403`.
+  3. If `ShouldBanRequestAsync` → `BanIpAddress`, `403`.
+  4. `await Next(context)`.
+- Helpers:
+  - `IsIpAddressBanned`: `!string.IsNullOrWhiteSpace(ip) && memoryCache.TryGetValue(GetBannedIpAddressCacheKey(ip), out _)`.
+  - `ShouldBanRequestAsync`: normalises path/query, checks `From` header, resource regexes, query regexes, root-request rules, `User-Agent`, `sec-ch-ua`, hostname resolution.
+  - `ReadRequestBodyAsStringAsync`: buffers request body for root-request inspection, resets `Position = 0` after read.
+  - `BanIpAddress`: `memoryCache.Set(GetBannedIpAddressCacheKey(ip), true, BanDuration)`.
+  - `GetBannedIpAddressCacheKey`: `nuciapi.middleware.banned-ip:{ip}`.
+  - Regex factories: `CreateExactPathRegex` (anchored escaped) and `CreateRawRegex` (compiled, ignore-case, 1-second timeout).
+
+## `RequestAlreadyProcessedException`
+
+- Kind: `public class`, derives from `Exception`.
+- Constructor: `string requestId` → base message `Request '{requestId}' has already been processed.`.
+- Documented via XML comment.
+
+## `AssemblyInfo.cs`
+
+- Supplies `[assembly: InternalsVisibleTo("NuciAPI.Middleware.Security.UnitTests")]`.
+
+## Unit test project components
+
+| File | Responsibility |
+|------|----------------|
+| `HeaderValidationMiddlewareTests.cs` | Valid and invalid client ID, request ID, and timestamp branches; forwarding. |
+| `ReplayProtectionMiddlewareTests.cs` | Timestamp skew, duplicate nonce, forwarding, null guard, expiry. |
+| `ScannerProtectionMiddlewareTests.cs` | Banned IP short-circuit, `403` paths, safe forwarding, root-request rules, resolver substitution. |
+| `RequestAlreadyProcessedExceptionTests.cs` | Message formatting and request ID preservation. |
+
+## Architecture test project components
+
+| File | Responsibility |
+|------|----------------|
+| `DependencyTests.cs` | ArchUnit dependency direction rules. |
+| `ProductionAssemblyTests.cs` | Verifies production assembly is internal-closed, no package leakage. |
+| `ProjectConventionTests.cs` | Solution/project placement and packaging conventions. |
+| `SourceFileConventionTests.cs` | Using directives, namespace placement, explicit usings. |
