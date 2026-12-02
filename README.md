@@ -124,6 +124,10 @@ dotnet add package NuciAPI.Middleware.Security --source ./downloads
 
 ## 🛡️ Privacy and Data
 
+NuciAPI.Middleware.Security processes request headers, identifiers, request paths, and client addresses in the host process to validate requests, detect replays, and block scanners, and does not transmit personal data to the project maintainers or external services.
+
+For the detailed description of how the application handles privacy and personal data, see the [Privacy Statement](./PRIVACY.md).
+
 | Data | Purpose | Storage | Retention | Optional |
 |------|---------|---------|-----------|----------|
 | Client identifier, request identifier, and request path | Detect replayed requests | Process-local `IMemoryCache` | Five minutes | No, when replay protection is active |
