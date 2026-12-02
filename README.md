@@ -32,6 +32,7 @@ Security middleware for ASP.NET Core APIs that validates request headers, reject
   - [Projects and Packages](#projects-and-packages)
   - [Directories](#directories)
 - [Architecture](#architecture)
+- [Documentation](#documentation)
 - [Data Formats and Protocols](#data-formats-and-protocols)
 - [Contributing](#contributing)
 - [Code of Conduct](#code-of-conduct)
@@ -243,6 +244,19 @@ The solution separates the distributable middleware library from its NUnit test 
 NuciAPI.Middleware.Security is an ASP.NET Core middleware pipeline library composed of independent scanner, header-validation, and replay-protection components backed by process-local `IMemoryCache` state, with consumers owning host composition, middleware ordering, and exception translation.
 
 See the [Architecture Documentation](./ARCHITECTURE.md) for the system context, principal components, runtime processes, ownership boundaries, dependencies, constraints, and extension points.
+
+## 📚 Documentation
+
+A `docs/` knowledge base complements the root `ARCHITECTURE.md` and other root policy documents. It covers architecture deep dives, component behaviour, state semantics, testing strategy, usage examples, and troubleshooting.
+
+| Resource | Description |
+|----------|-------------|
+| [docs/INDEX.md](./docs/INDEX.md) | Master documentation index and navigation. |
+| [docs/quick-start.md](./docs/quick-start.md) | Getting started guide for consumers. |
+| [docs/architecture.md](./docs/architecture.md) | Architectural deep dive complementing root `ARCHITECTURE.md`. |
+| [docs/state-and-persistence.md](./docs/state-and-persistence.md) | Replay nonce and scanner IP-ban state semantics. |
+| [docs/testing.md](./docs/testing.md) | Test strategy, organisation, and coverage. |
+| [docs/api-reference/INDEX.md](./docs/api-reference/INDEX.md) | Public API surface reference. |
 
 ## 🧾 Data Formats and Protocols
 
