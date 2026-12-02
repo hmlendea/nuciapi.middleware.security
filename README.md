@@ -227,7 +227,9 @@ The solution separates the distributable middleware library from its NUnit test 
 
 ## 🏗️ Architecture
 
-For more information, see [architecture documentation](./ARCHITECTURE.md).
+NuciAPI.Middleware.Security is an ASP.NET Core middleware pipeline library composed of independent scanner, header-validation, and replay-protection components backed by process-local `IMemoryCache` state, with consumers owning host composition, middleware ordering, and exception translation.
+
+See the [Architecture Documentation](./ARCHITECTURE.md) for the system context, principal components, runtime processes, ownership boundaries, dependencies, constraints, and extension points.
 
 ## 🧾 Data Formats and Protocols
 

@@ -7,7 +7,7 @@ This document describes the current architecture of the `NuciAPI.Middleware.Secu
 - [Purpose](#purpose)
 - [System Context](#system-context)
 - [Architectural Style](#architectural-style)
-- [Runtime Flow](#runtime-flow)
+- [Runtime Process](#runtime-process)
 - [Components](#components)
 - [Architectural Areas](#architectural-areas)
   - [Security Middleware Library](#security-middleware-library)
@@ -31,6 +31,8 @@ This document describes the current architecture of the `NuciAPI.Middleware.Secu
 - [Testing and Verification](#testing-and-verification)
 - [Design Constraints](#design-constraints)
 - [Extension Points](#extension-points)
+  - [Hostname Resolution](#hostname-resolution)
+  - [Cache Coordination](#cache-coordination)
 - [Source Map](#source-map)
 - [Related Documentation](#related-documentation)
 
@@ -82,7 +84,7 @@ The principal architecture boundaries are:
 - **Replay boundary:** Validates timestamp freshness and claims a composite nonce in the injected cache before forwarding requests.
 - **Consumer boundary:** Owns exception mapping, endpoint behaviour, proxy trust, cache topology, and operational deployment.
 
-## 🔄 Runtime Flow
+## 🔄 Runtime Process
 
 ```mermaid
 sequenceDiagram
