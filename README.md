@@ -34,6 +34,7 @@ Security middleware for ASP.NET Core APIs that validates request headers, reject
 - [Architecture](#architecture)
 - [Data Formats and Protocols](#data-formats-and-protocols)
 - [Contributing](#contributing)
+- [Code of Conduct](#code-of-conduct)
 - [Related Projects](#related-projects)
 - [Project Engagement](#project-engagement)
 - [License](#license)
@@ -249,6 +250,10 @@ When doing so, please:
 - Raise a new [issue](https://github.com/hmlendea/nuciapi.middleware.security/issues) for problems or suggestions
 
 See the [Contributing Guidelines](./CONTRIBUTING.md) for details on how to report issues, suggest enhancements, and submit changes.
+
+## 📜 Code of Conduct
+
+See the [Code of Conduct](./CODE_OF_CONDUCT.md) for the standards of conduct expected in all project spaces.
 
 ## 🔗 Related Projects
 
