@@ -2,12 +2,13 @@
 
 ## Strategy
 
-Automated tests are organised into two projects and run through the .NET test host.
+Automated tests are organised into three projects and run through the .NET test host.
 
 | Project | Framework | Focus |
 |---------|-----------|-------|
-| `NuciAPI.Middleware.Security.UnitTests` | NUnit + Moq | Unit-level policy branches, request delegation, cache-backed duplicate/ban behaviour, exception message and guards, hostname resolver substitution, null guards. |
 | `NuciAPI.Middleware.Security.ArchitectureTests` | NUnit + ArchUnit + Roslyn | Dependency direction, project placement, production-assembly closure, using-directive and namespace placement conventions. |
+| `NuciAPI.Middleware.Security.IntegrationTests` | NUnit + ASP.NET Core TestHost | Hosted middleware-pipeline responses, registration, ordering, endpoint delegation, validation failures, replay rejection, scanner bans, and safe/blocked paths. |
+| `NuciAPI.Middleware.Security.UnitTests` | NUnit + Moq | Unit-level policy branches, request delegation, cache-backed duplicate/ban behaviour, exception message and guards, hostname resolver substitution, null guards. |
 
 ## Commands
 
@@ -27,7 +28,7 @@ dotnet build NuciAPI.Middleware.Security.sln
 
 ## Known gaps
 
-The suite does not provide a hosted end-to-end test, distributed-cache test, proxy-forwarding integration test, or observability verification. Those remain consumer-level responsibilities. See root [`ARCHITECTURE.md`](../ARCHITECTURE.md) `Testing and Verification` for the canonical verification statement.
+The suite does not provide a distributed-cache test, proxy-forwarding integration test, or observability verification. Those remain consumer-level responsibilities. See root [`ARCHITECTURE.md`](../ARCHITECTURE.md) `Testing and Verification` for the canonical verification statement.
 
 ## Test doubles
 

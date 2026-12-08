@@ -73,6 +73,12 @@ Per-component deep dives. For component responsibilities and dependencies, see r
 
 - Supplies `[assembly: InternalsVisibleTo("NuciAPI.Middleware.Security.UnitTests")]`.
 
+## Integration test project components
+
+| File | Responsibility |
+|------|----------------|
+| `MiddlewarePipelineIntegrationTests.cs` | Hosted TestServer pipeline registration, endpoint delegation, response translation, header validation, replay protection, scanner bans, and safe/blocked paths. |
+
 ## Unit test project components
 
 | File | Responsibility |

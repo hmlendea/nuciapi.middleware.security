@@ -227,8 +227,9 @@ The solution separates the distributable middleware library from its NUnit test 
 | Project | Type | Purpose |
 |---------|------|---------|
 | [NuciAPI.Middleware.Security](./NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj) | NuGet library | Implements header validation, replay protection, and scanner protection. |
-| [NuciAPI.Middleware.Security.UnitTests](./NuciAPI.Middleware.Security.UnitTests/NuciAPI.Middleware.Security.UnitTests.csproj) | NUnit test project | Verifies middleware registration, validation, replay detection, and scanner filtering. |
 | [NuciAPI.Middleware.Security.ArchitectureTests](./NuciAPI.Middleware.Security.ArchitectureTests/NuciAPI.Middleware.Security.ArchitectureTests.csproj) | Architecture test project | Verifies dependency rules and project/source file conventions. |
+| [NuciAPI.Middleware.Security.IntegrationTests](./NuciAPI.Middleware.Security.IntegrationTests/NuciAPI.Middleware.Security.IntegrationTests.csproj) | NUnit integration test project | Verifies the hosted middleware pipeline, HTTP responses, validation, replay protection, scanner bans, and endpoint delegation. |
+| [NuciAPI.Middleware.Security.UnitTests](./NuciAPI.Middleware.Security.UnitTests/NuciAPI.Middleware.Security.UnitTests.csproj) | NUnit test project | Verifies middleware registration, validation, replay detection, and scanner filtering. |
 
 ### Directories
 
@@ -236,8 +237,9 @@ The solution separates the distributable middleware library from its NUnit test 
 |-----------|---------|
 | [`.github/workflows`](./.github/workflows) | Contains continuous integration, GitHub Release, and NuGet.org publication automation. |
 | [`NuciAPI.Middleware.Security`](./NuciAPI.Middleware.Security) | Contains the middleware library source. |
-| [`NuciAPI.Middleware.Security.UnitTests`](./NuciAPI.Middleware.Security.UnitTests) | Contains the NUnit unit tests. |
 | [`NuciAPI.Middleware.Security.ArchitectureTests`](./NuciAPI.Middleware.Security.ArchitectureTests) | Contains the architecture tests. |
+| [`NuciAPI.Middleware.Security.IntegrationTests`](./NuciAPI.Middleware.Security.IntegrationTests) | Contains the hosted NUnit integration tests. |
+| [`NuciAPI.Middleware.Security.UnitTests`](./NuciAPI.Middleware.Security.UnitTests) | Contains the NUnit unit tests. |
 
 ## 🏗️ Architecture
 

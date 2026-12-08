@@ -19,7 +19,7 @@ All middleware derive from `NuciAPI.Middleware.NuciApiMiddleware`, declared in t
 
 ### Internal constructors and InternalsVisibleTo
 
-`ArchitectureInfo.cs` supplies `InternalsVisibleTo("NuciAPI.Middleware.Security.UnitTests")`, allowing unit tests to construct and inspect `internal sealed` middleware classes directly. `ScannerProtectionMiddleware` exposes both an internal constructor accepting an injectable `Func<string, List<string>>` hostname resolver and a public constructor defaulting to `NuciWeb.HTTP.NetworkUtils.GetHostnames`.
+`AssemblyInfo.cs` supplies `InternalsVisibleTo("NuciAPI.Middleware.Security.UnitTests")`, allowing unit tests to construct and inspect `internal sealed` middleware classes directly. `ScannerProtectionMiddleware` exposes both an internal constructor accepting an injectable `Func<string, List<string>>` hostname resolver and a public constructor defaulting to `NuciWeb.HTTP.NetworkUtils.GetHostnames`.
 
 ## Policy behaviours
 

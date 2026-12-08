@@ -11,6 +11,7 @@ This document describes the current architecture of the `NuciAPI.Middleware.Secu
 - [Components](#components)
 - [Architectural Areas](#architectural-areas)
   - [Security Middleware Library](#security-middleware-library)
+  - [Integration Test Project](#integration-test-project)
   - [Unit Test Project](#unit-test-project)
 - [Data Architecture](#data-architecture)
 - [Interfaces and Integrations](#interfaces-and-integrations)
@@ -133,6 +134,8 @@ The principal runtime sequence is:
 | `HeaderValidationMiddleware` | Validates client ID, uppercase GUID request ID, and timestamp syntax. | `RequestDelegate`, NuciAPI middleware header helpers | One middleware instance in the host pipeline; no owned persistent state |
 | `ReplayProtectionMiddleware` | Enforces timestamp freshness and duplicate-request protection. | `RequestDelegate`, `IMemoryCache`, NuciAPI header helpers | One middleware instance in the host pipeline; nonce state is cache-owned |
 | `RequestAlreadyProcessedException` | Represents a duplicate composite nonce. | Base `Exception` | Created per rejected request; consumer owns translation |
+| `NuciAPI.Middleware.Security.ArchitectureTests` | Verifies dependency, project, assembly, and source-file conventions. | NUnit, ArchUnit.NET, Roslyn, project reference | Test-only project |
+| `NuciAPI.Middleware.Security.IntegrationTests` | Verifies hosted middleware-pipeline composition and HTTP responses. | NUnit, ASP.NET Core TestHost, project reference | Test-only project |
 | `NuciAPI.Middleware.Security.UnitTests` | Verifies policy decisions, delegation, constructor guards, cache behaviour, and exception contracts. | NUnit, Moq, ASP.NET Core abstractions, project reference | Test-only project |
 
 ## 🗂️ Architectural Areas
@@ -152,6 +155,21 @@ Boundary rules:
 - Middleware forwards only requests that satisfy its own policy.
 - The library does not map exceptions, create responses for exception cases, or execute endpoints.
 - The library must retain the public extension-method and exception contracts used by consuming APIs.
+
+### Integration Test Project
+
+Paths:
+- [NuciAPI.Middleware.Security.IntegrationTests](NuciAPI.Middleware.Security.IntegrationTests)
+- [NuciAPI.Middleware.Security.IntegrationTests.csproj](NuciAPI.Middleware.Security.IntegrationTests/NuciAPI.Middleware.Security.IntegrationTests.csproj)
+
+Responsibilities:
+- Host the registered middleware in ASP.NET Core TestHost.
+- Verify observable HTTP statuses and response bodies for accepted and rejected requests.
+- Verify middleware ordering, cache-backed replay rejection, scanner bans, and endpoint delegation.
+
+Boundary rules:
+- Tests use an in-memory host and reserved documentation IP addresses.
+- Tests do not require a consumer application, database, network service, or external hostname resolver.
 
 ### Unit Test Project
 
@@ -301,6 +319,7 @@ flowchart LR
     Security --> NuciApi[NuciAPI.Middleware]
     Security --> NuciWeb[NuciWeb.HTTP]
     Security --> Cache[IMemoryCache]
+    IntegrationTests[Integration tests] --> Security
     Tests[Unit tests] --> Security
 ```
 
@@ -317,7 +336,7 @@ The principal dependency rules are:
 | `Microsoft.AspNetCore.App` | HTTP context, middleware delegates, application builder, dependency injection, and memory cache abstractions | Middleware classes and extension facade | Ties the package to the ASP.NET Core hosting model and `net10.0` framework availability |
 | `NuciAPI.Middleware` 2.0.2 | Base middleware behaviour and NuciAPI header-name/helper contracts | Middleware inheritance and header access | Header names and base helper semantics are upstream compatibility dependencies |
 | `NuciWeb.HTTP` 1.7.1 | Default client-IP hostname resolution utility | Scanner middleware constructor default | Hostname-based blocking depends on external network lookup behaviour and resolver availability |
-| NUnit, Moq, and .NET test SDK | Automated test execution and test doubles | Unit test project only | Verification depends on the .NET test toolchain but runtime consumers do not |
+| NUnit, ASP.NET Core TestHost, Moq, and .NET test SDK | Automated unit and hosted integration test execution | Test projects only | Verification depends on the .NET test toolchain but runtime consumers do not |
 
 ## 🚀 Deployment and Operations
 
@@ -344,7 +363,7 @@ The deployment unit is the consuming ASP.NET Core process; the package is distri
 
 ## ✅ Testing and Verification
 
-The unit test project verifies each middleware's accepted and rejected branches, request delegation, cache-backed duplicate and ban behaviour, hostname resolver substitution, constructor null guards, and the duplicate exception message. It does not provide a hosted end-to-end test, distributed-cache test, proxy-forwarding integration test, or observability verification. Those remain consumer-level responsibilities.
+The integration test project verifies the registered middleware pipeline, observable HTTP responses, endpoint delegation, validation failures, replay rejection, and scanner bans. The unit test project verifies each middleware's accepted and rejected branches, request delegation, cache-backed duplicate and ban behaviour, hostname resolver substitution, constructor null guards, and the duplicate exception message. The suite does not provide a distributed-cache test, proxy-forwarding integration test, or observability verification. Those remain consumer-level responsibilities.
 
 Execute the principal automated verification with:
 
@@ -395,6 +414,8 @@ The current public registration calls `AddMemoryCache`; a distributed implementa
 | Replay policy | [ReplayProtectionMiddleware.cs](NuciAPI.Middleware.Security/ReplayProtectionMiddleware.cs) |
 | Scanner policy | [ScannerProtectionMiddleware.cs](NuciAPI.Middleware.Security/ScannerProtectionMiddleware.cs) |
 | Duplicate exception | [RequestAlreadyProcessedException.cs](NuciAPI.Middleware.Security/RequestAlreadyProcessedException.cs) |
+| Architecture tests | [NuciAPI.Middleware.Security.ArchitectureTests](NuciAPI.Middleware.Security.ArchitectureTests) |
+| Integration tests | [NuciAPI.Middleware.Security.IntegrationTests](NuciAPI.Middleware.Security.IntegrationTests) |
 | Unit tests | [NuciAPI.Middleware.Security.UnitTests](NuciAPI.Middleware.Security.UnitTests) |
 | Solution definition | [NuciAPI.Middleware.Security.sln](NuciAPI.Middleware.Security.sln) |
 
