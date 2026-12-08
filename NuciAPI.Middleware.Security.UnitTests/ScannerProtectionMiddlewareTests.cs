@@ -315,7 +315,6 @@ namespace NuciAPI.Middleware.Security.UnitTests
         [TestCase("/releases/.env")]
         [TestCase("/resources/.env")]
         [TestCase("/rest/.env")]
-        [TestCase("/robots.txt")]
         [TestCase("/saas/.env")]
         [TestCase("/scripts/.env")]
         [TestCase("/secrets.json")]
@@ -583,6 +582,24 @@ namespace NuciAPI.Middleware.Security.UnitTests
             }, memoryCache);
 
             DefaultHttpContext context = CreateContext("198.51.100.21", "/api/health");
+
+            await middleware.InvokeAsync(context);
+
+            Assert.That(wasInvoked, Is.True);
+        }
+
+        [Test]
+        public async Task Given_McpEndpoint_When_InvokeAsync_Then_InvokesNextDelegate()
+        {
+            using MemoryCache memoryCache = new(new MemoryCacheOptions());
+            bool wasInvoked = false;
+            ScannerProtectionMiddleware middleware = new(_ =>
+            {
+                wasInvoked = true;
+                return Task.CompletedTask;
+            }, memoryCache);
+
+            DefaultHttpContext context = CreateContext("198.51.100.21", "/mcp");
 
             await middleware.InvokeAsync(context);
 
