@@ -18,6 +18,9 @@ NuciAPI.Middleware.Security.ArchitectureTests/
   ProductionAssemblyTests.cs
   ProjectConventionTests.cs
   SourceFileConventionTests.cs
+NuciAPI.Middleware.Security.IntegrationTests/
+  NuciAPI.Middleware.Security.IntegrationTests.csproj
+  MiddlewarePipelineIntegrationTests.cs
 NuciAPI.Middleware.Security.UnitTests/
   NuciAPI.Middleware.Security.UnitTests.csproj
   HeaderValidationMiddlewareTests.cs
@@ -45,6 +48,7 @@ SECURITY.md
 |--------|------|----------------|
 | Production library | `NuciAPI.Middleware.Security/` | Public extension facade, middleware policies, duplicate exception. |
 | Architecture tests | `NuciAPI.Middleware.Security.ArchitectureTests/` | ArchUnit-based dependency, project, source, and production-assembly conventions. |
+| Integration tests | `NuciAPI.Middleware.Security.IntegrationTests/` | NUnit and ASP.NET Core TestHost tests covering the hosted middleware pipeline and HTTP responses. |
 | Unit tests | `NuciAPI.Middleware.Security.UnitTests/` | NUnit tests covering validation, replay, scanner, exception, and registration behaviour. |
 
 ## Directory conventions

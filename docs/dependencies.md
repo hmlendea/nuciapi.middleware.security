@@ -4,8 +4,9 @@
 
 | Dependency | Relationship |
 |-----------|--------------|
-| `NuciAPI.Middleware.Security.UnitTests` | References production project (tests only). |
 | `NuciAPI.Middleware.Security.ArchitectureTests` | References production project (tests only). |
+| `NuciAPI.Middleware.Security.IntegrationTests` | References production project and ASP.NET Core TestHost (tests only). |
+| `NuciAPI.Middleware.Security.UnitTests` | References production project (tests only). |
 
 ## External runtime dependencies
 
@@ -19,11 +20,12 @@
 
 | Package | Version | Purpose |
 |---------|---------|---------|
+| `Microsoft.AspNetCore.TestHost` | 10.0.15 | In-memory hosted middleware pipeline for integration tests. |
+| `Microsoft.CodeAnalysis.CSharp` | 4.13.0 | Roslyn analysis used by architecture tests. |
 | `Microsoft.NET.Test.Sdk` | 18.3.0 | .NET test host execution. |
 | `Moq` | 4.20.72 | Test doubles. |
 | `NUnit` | 4.5.1 | Unit testing framework. |
 | `NUnit3TestAdapter` | 6.2.0 | NUnit discovery/execution. |
-| `Microsoft.CodeAnalysis.CSharp` | 4.13.0 | Roslyn analysis used by architecture tests. |
 | `TngTech.ArchUnitNET` | 0.13.5 | Architecture rules. |
 | `TngTech.ArchUnitNET.NUnit` | 0.13.5 | ArchUnit NUnit integration. |
 

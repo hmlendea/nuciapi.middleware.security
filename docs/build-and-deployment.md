@@ -24,7 +24,7 @@ Both workflows derive version from the tag, compile in `Release` configuration, 
 
 ## Version
 
-The package version is `1.0.7` (`<Version>1.0.7</Version>` in `NuciAPI.Middleware.Security.csproj`), derived from tags.
+The package version is `1.0.8` (`<Version>1.0.8</Version>` in `NuciAPI.Middleware.Security.csproj`), derived from tags.
 
 ## Deployment topology
 

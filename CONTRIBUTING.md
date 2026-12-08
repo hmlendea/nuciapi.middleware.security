@@ -74,6 +74,7 @@ dotnet restore NuciAPI.Middleware.Security.sln
 dotnet test NuciAPI.Middleware.Security.sln
 
 # Run specific test suite
+dotnet test NuciAPI.Middleware.Security.IntegrationTests/NuciAPI.Middleware.Security.IntegrationTests.csproj
 dotnet test NuciAPI.Middleware.Security.UnitTests/NuciAPI.Middleware.Security.UnitTests.csproj
 ```
 
