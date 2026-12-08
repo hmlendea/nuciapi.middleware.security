@@ -151,7 +151,6 @@ namespace NuciAPI.Middleware.Security
             CreateExactPathRegex("/js/twint_ch.js"),
             CreateExactPathRegex("/local_settings.py"),
             CreateExactPathRegex("/login.action"),
-            CreateExactPathRegex("/mcp"),
             CreateExactPathRegex("/next"),
             CreateExactPathRegex("/owa/auth/logon.aspx"),
             CreateExactPathRegex("/owa/auth/x.js"),
