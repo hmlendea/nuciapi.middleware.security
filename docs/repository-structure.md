@@ -6,6 +6,8 @@
 NuciAPI.Middleware.Security.sln
 NuciAPI.Middleware.Security/
   AssemblyInfo.cs
+  GeolocationWhitelistMiddleware.cs
+  GeolocationWhitelistSettings.cs
   HeaderValidationMiddleware.cs
   NuciApiMiddlewareSecurityExtensions.cs
   NuciAPI.Middleware.Security.csproj
@@ -23,6 +25,7 @@ NuciAPI.Middleware.Security.IntegrationTests/
   MiddlewarePipelineIntegrationTests.cs
 NuciAPI.Middleware.Security.UnitTests/
   NuciAPI.Middleware.Security.UnitTests.csproj
+  GeolocationWhitelistMiddlewareTests.cs
   HeaderValidationMiddlewareTests.cs
   ReplayProtectionMiddlewareTests.cs
   RequestAlreadyProcessedExceptionTests.cs

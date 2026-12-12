@@ -14,7 +14,8 @@
 |---------|---------|---------|
 | `Microsoft.AspNetCore.App` | framework | Middleware, `HttpContext`, `IMemoryCache`, DI abstractions. |
 | `NuciAPI.Middleware` | 2.0.2 | `NuciApiMiddleware` base class, `NuciApiHeaderNames`, helpers. |
-| `NuciWeb.HTTP` | 1.7.1 | `NetworkUtils.GetHostnames` default resolver. |
+| `NuciWeb.Geolocation` | 1.0.0 | IP geolocation lookup and country-code results. |
+| `NuciWeb.HTTP` | 1.7.3 | `NetworkUtils.GetHostnames` default resolver. |
 
 ## External development/testing dependencies
 

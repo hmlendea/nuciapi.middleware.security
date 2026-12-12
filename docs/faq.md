@@ -4,7 +4,7 @@
 No. All replay and scanner state is process-local `IMemoryCache`. Multi-instance deployments see independent caches per instance unless consumers add shared coordination.
 
 **Are policy windows configurable?**
-No. Five-minute replay skew/nonce retention and ten-hour IP bans are compiled constants; changes require a source change and new release.
+Replay skew/nonce retention and ten-hour IP bans are compiled constants. Geolocation permitted countries and decision-cache duration are configured through `GeolocationWhitelistSettings`.
 
 **Does the package log request contents?**
 No. The package neither logs nor persists request headers, paths, query, bodies, or client addresses.
@@ -16,7 +16,10 @@ In unit tests only, via the internal `ScannerProtectionMiddleware` constructor. 
 The consumer. The library throws `BadHttpRequestException` and `RequestAlreadyProcessedException`; scanner matches return `403` directly.
 
 **What is the recommended middleware order?**
-Scanner protection, then header validation, then replay protection.
+Scanner protection, then geolocation whitelisting, then header validation, then replay protection.
+
+**Can I restrict access to specific countries?**
+Yes. Enable geolocation whitelisting with `AddNuciApiGeolocationWhitelist` and `UseNuciApiGeolocationWhitelist`, supplying the permitted ISO 3166-1 alpha-2 country codes. Requests from other countries receive HTTP `403 Forbidden`.
 
 **Does the package validate proxy-trusted client IP forwarding?**
 No. Client IP extraction depends on host reverse-proxy configuration; the package does not establish proxy trust.

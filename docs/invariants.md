@@ -8,6 +8,7 @@
 | Header contract | Header validation | Client ID > 3 chars; uppercase textual GUID request ID; parseable `DateTimeOffset` timestamp required for header validation. |
 | Replay key contract | Replay protection | Nonce scoped by `clientId + requestId + path`. |
 | Exception contract | `RequestAlreadyProcessedException` | Base message preserves `requestId`: `Request '{requestId}' has already been processed.` |
+| Geolocation contract | Geolocation whitelisting | Only requests whose resolved country code is configured, and whose lookup succeeds, are forwarded; all others return HTTP `403 Forbidden`. |
 | Scanner response contract | Scanner protection | Detected/banned requests return HTTP `403 Forbidden` and do not invoke the next delegate. |
 
 ## Dependency rules

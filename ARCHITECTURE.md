@@ -39,11 +39,11 @@ This document describes the current architecture of the `NuciAPI.Middleware.Secu
 
 ## 🎯 Purpose
 
-This package supplies opt-in request protections for ASP.NET Core APIs: required-header validation, short-window replay detection, and scanner or bot blocking with temporary IP bans. The architecture boundary is the reusable middleware library and its registration extensions; the consuming API owns hosting, middleware order, exception translation, proxy configuration, and endpoint execution. This document is intended for contributors and consumers evaluating request ordering, state ownership, security consequences, and change impact.
+This package supplies opt-in request protections for ASP.NET Core APIs: required-header validation, short-window replay detection, scanner or bot blocking with temporary IP bans, and optional country-based access control. The architecture boundary is the reusable middleware library and its registration extensions; the consuming API owns hosting, middleware order, exception translation, proxy configuration, and endpoint execution. This document is intended for contributors and consumers evaluating request ordering, state ownership, security consequences, and change impact.
 
 ## 🌐 System Context
 
-The package executes inside a consumer-owned ASP.NET Core request pipeline. An API client sends HTTP requests to the host application. The host invokes the registered security middleware, which either assigns `403 Forbidden`, throws a validation or replay exception, or forwards the request to subsequent middleware and endpoint logic. The package has no database, file store, network client, or independent process.
+The package executes inside a consumer-owned ASP.NET Core request pipeline. An API client sends HTTP requests to the host application. The host invokes the registered security middleware, which either assigns `403 Forbidden`, throws a validation or replay exception, or forwards the request to subsequent middleware and endpoint logic. When geolocation whitelisting is enabled, the package queries the configured geolocation provider for the client country before forwarding. The package has no database, file store, or independent process.
 
 ```mermaid
 flowchart LR
@@ -81,6 +81,7 @@ flowchart TD
 The principal architecture boundaries are:
 - **Composition facade:** `NuciApiMiddlewareSecurityExtensions` exposes service registration and application-pipeline insertion without owning host startup.
 - **Scanner boundary:** Rejects recognised probing patterns and records temporary IP bans before forwarding safe requests.
+- **Geolocation boundary:** Resolves the client IP to a country and forwards only configured countries.
 - **Header boundary:** Validates required identifiers and timestamp syntax before forwarding requests.
 - **Replay boundary:** Validates timestamp freshness and claims a composite nonce in the injected cache before forwarding requests.
 - **Consumer boundary:** Owns exception mapping, endpoint behaviour, proxy trust, cache topology, and operational deployment.
@@ -92,6 +93,7 @@ sequenceDiagram
     participant C as API client
     participant H as ASP.NET Core host
     participant S as Scanner middleware
+    participant G as Geolocation whitelist
     participant V as Header validation
     participant R as Replay protection
     participant M as IMemoryCache
@@ -104,16 +106,23 @@ sequenceDiagram
         S-->>H: Set 403 Forbidden
         H-->>C: 403 response
     else Safe request
-        S->>V: Invoke next delegate
-        V->>V: Validate client ID, request ID, timestamp
-        V->>R: Invoke next delegate
-        R->>M: Check and claim nonce
-        alt Stale timestamp or duplicate nonce
-            R-->>H: Throw exception
-            H-->>C: Consumer-defined error response
-        else Accepted request
-            R->>E: Invoke next delegate
-            E-->>C: Endpoint response
+        S->>G: Invoke next delegate
+        G->>G: Resolve client country
+        alt Country not permitted or lookup fails
+            G-->>H: Set 403 Forbidden
+            H-->>C: 403 response
+        else Permitted country
+            G->>V: Invoke next delegate
+            V->>V: Validate client ID, request ID, timestamp
+            V->>R: Invoke next delegate
+            R->>M: Check and claim nonce
+            alt Stale timestamp or duplicate nonce
+                R-->>H: Throw exception
+                H-->>C: Consumer-defined error response
+            else Accepted request
+                R->>E: Invoke next delegate
+                E-->>C: Endpoint response
+            end
         end
     end
 ```
@@ -121,9 +130,10 @@ sequenceDiagram
 The principal runtime sequence is:
 1. The consumer host invokes the configured security middleware for each request.
 2. Scanner protection checks an existing IP ban and then normalises and evaluates path, query, selected headers, root-request shape, and resolved hostnames.
-3. Header validation reads the required NuciAPI headers and rejects missing or malformed values.
-4. Replay protection parses the timestamp, enforces a plus-or-minus five-minute window, and claims `client ID + request ID + request path` in `IMemoryCache`.
-5. Accepted requests reach the consumer pipeline; blocked requests receive `403`, while validation and replay failures propagate as exceptions to the consumer's error handler.
+3. Geolocation whitelisting resolves the client IP, rejects failed lookups and non-permitted countries, and caches successful country decisions.
+4. Header validation reads the required NuciAPI headers and rejects missing or malformed values.
+5. Replay protection parses the timestamp, enforces a plus-or-minus five-minute window, and claims `client ID + request ID + request path` in `IMemoryCache`.
+6. Accepted requests reach the consumer pipeline; blocked requests receive `403`, while validation and replay failures propagate as exceptions to the consumer's error handler.
 
 ## 🧩 Components
 
@@ -131,6 +141,7 @@ The principal runtime sequence is:
 |-----------|----------------|------------------------|-----------------------|
 | `NuciApiMiddlewareSecurityExtensions` | Registers cache services and inserts middleware into an `IApplicationBuilder` pipeline. | ASP.NET Core dependency injection and application builder | Static facade; consumer owns invocation and ordering |
 | `ScannerProtectionMiddleware` | Detects scanner signatures, blocks requests, and stores temporary IP bans. | `RequestDelegate`, `IMemoryCache`, hostname resolver, ASP.NET Core request context | One middleware instance in the host pipeline; cache state is process-local |
+| `GeolocationWhitelistMiddleware` | Permits requests only from configured geolocation countries and caches decisions. | `RequestDelegate`, `IGeolocationLookup`, `IMemoryCache`, whitelist settings | One middleware instance in the host pipeline; decision state is process-local |
 | `HeaderValidationMiddleware` | Validates client ID, uppercase GUID request ID, and timestamp syntax. | `RequestDelegate`, NuciAPI middleware header helpers | One middleware instance in the host pipeline; no owned persistent state |
 | `ReplayProtectionMiddleware` | Enforces timestamp freshness and duplicate-request protection. | `RequestDelegate`, `IMemoryCache`, NuciAPI header helpers | One middleware instance in the host pipeline; nonce state is cache-owned |
 | `RequestAlreadyProcessedException` | Represents a duplicate composite nonce. | Base `Exception` | Created per rejected request; consumer owns translation |
@@ -204,6 +215,7 @@ flowchart LR
 | Data or Store | Owner | Representation and Storage | Lifecycle or Consistency |
 |---------------|-------|----------------------------|--------------------------|
 | Replay nonce | `ReplayProtectionMiddleware` | Boolean value under `nonce:{clientId}:{requestId}:{path}` in `IMemoryCache` | Created on first accepted nonce; absolute expiry is five minutes; local to one process |
+| Geolocation decision | `GeolocationWhitelistMiddleware` | Boolean value under `nuciapi.middleware.geolocation-whitelist:{ip}` in `IMemoryCache` | Created after a successful lookup; configured expiry; local to one process |
 | Scanner IP ban | `ScannerProtectionMiddleware` | Boolean value under `nuciapi.middleware.banned-ip:{ip}` in `IMemoryCache` | Created on a scanner match; expires after ten hours; local to one process |
 | Request security inputs | Consumer request pipeline | Headers, method, path, query, body, and client IP in `HttpContext` | Read during one request; the scanner temporarily buffers and restores the body for root-request inspection |
 
@@ -239,7 +251,7 @@ sequenceDiagram
     R->>E: Forward first valid request
 ```
 
-Header validation requires a client identifier longer than three characters, an uppercase textual GUID request identifier, and a parseable `DateTimeOffset`. Replay protection assumes the same headers are present, rejects timestamps beyond the five-minute absolute difference, and claims the composite key before endpoint execution. The documented consumer order is scanner, header validation, then replay protection.
+Header validation requires a client identifier longer than three characters, an uppercase textual GUID request identifier, and a parseable `DateTimeOffset`. Replay protection assumes the same headers are present, rejects timestamps beyond the five-minute absolute difference, and claims the composite key before endpoint execution. The documented consumer order is scanner, geolocation whitelisting, header validation, then replay protection.
 
 ### Replay Rejection
 
@@ -288,7 +300,7 @@ The scanner policy is a deny-list of known probing patterns rather than a genera
 
 ### Security and Privacy
 
-The trust boundary is the incoming HTTP request: all headers, path, query, body, and client-IP information are untrusted. Header validation checks required format, replay protection checks temporal freshness and uniqueness, and scanner protection rejects recognised probing indicators before endpoint execution. Client IP extraction depends on the host's trusted proxy configuration; this package does not establish that trust. The package does not log or persist request contents, but cache keys contain client identifiers, paths, and IP addresses and should be treated as sensitive in diagnostics.
+The trust boundary is the incoming HTTP request: all headers, path, query, body, and client-IP information are untrusted. Geolocation whitelisting checks provider-reported country, header validation checks required format, replay protection checks temporal freshness and uniqueness, and scanner protection rejects recognised probing indicators before endpoint execution. Client IP extraction depends on the host's trusted proxy configuration; this package does not establish that trust. The package does not log or persist request contents, but cache keys contain client identifiers, paths, and IP addresses and should be treated as sensitive in diagnostics.
 
 ### Error Handling
 
@@ -299,7 +311,7 @@ The trust boundary is the incoming HTTP request: all headers, path, query, body,
 | Configuration Area | Source | Responsibility | Override or Secret Policy |
 |--------------------|--------|----------------|---------------------------|
 | Enabled protections | Consumer `IServiceCollection` and `IApplicationBuilder` calls | Selects which cache registration and middleware components participate | No package configuration file or environment override is defined |
-| Middleware order | Consumer application pipeline | Establishes scanner, header, replay, and endpoint ordering | Consumer-controlled; recommended order is scanner, header validation, replay |
+| Middleware order | Consumer application pipeline | Establishes scanner, geolocation, header, replay, and endpoint ordering | Consumer-controlled; recommended order is scanner, geolocation whitelisting, header validation, replay |
 | Replay window | Compiled policy in `ReplayProtectionMiddleware` | Accepts timestamps within five minutes and expires nonces after five minutes | Requires source change; no runtime setting exists |
 | IP-ban duration and signatures | Compiled policy in `ScannerProtectionMiddleware` | Controls ten-hour bans and deny-list matching | Requires source change; no secret values are defined |
 | Client IP forwarding | Consumer host and reverse-proxy configuration | Determines the address used for scanner bans and hostname lookup | Must be configured by the host; the package does not validate proxy trust |
@@ -335,7 +347,8 @@ The principal dependency rules are:
 |------------|----------------|----------------------|---------------------------|
 | `Microsoft.AspNetCore.App` | HTTP context, middleware delegates, application builder, dependency injection, and memory cache abstractions | Middleware classes and extension facade | Ties the package to the ASP.NET Core hosting model and `net10.0` framework availability |
 | `NuciAPI.Middleware` 2.0.2 | Base middleware behaviour and NuciAPI header-name/helper contracts | Middleware inheritance and header access | Header names and base helper semantics are upstream compatibility dependencies |
-| `NuciWeb.HTTP` 1.7.1 | Default client-IP hostname resolution utility | Scanner middleware constructor default | Hostname-based blocking depends on external network lookup behaviour and resolver availability |
+| `NuciWeb.Geolocation` 1.0.0 | Client-IP country lookup | Geolocation middleware | Country filtering depends on provider availability and result accuracy |
+| `NuciWeb.HTTP` 1.7.3 | Default client-IP hostname resolution utility | Scanner middleware constructor default | Hostname-based blocking depends on external network lookup behaviour and resolver availability |
 | NUnit, ASP.NET Core TestHost, Moq, and .NET test SDK | Automated unit and hosted integration test execution | Test projects only | Verification depends on the .NET test toolchain but runtime consumers do not |
 
 ## 🚀 Deployment and Operations

@@ -2,6 +2,10 @@
 
 User-facing security behaviours and end-to-end request flows.
 
+## Geolocation whitelist behaviour
+
+When enabled, the middleware resolves the request client IP through `NuciWeb.Geolocation`, caches the country decision for the configured duration, and forwards only requests whose ISO 3166-1 alpha-2 country code is configured. Missing IP addresses, unsuccessful lookups, provider errors, and non-permitted countries return HTTP `403 Forbidden` without invoking the downstream delegate.
+
 ## Header validation behaviour
 
 A request must supply `ClientId`, `RequestId`, and `Timestamp` headers such that:
@@ -34,8 +38,9 @@ Requests matching recognised scanner signatures return HTTP `403 Forbidden` and 
 ## recommendation on middleware order
 
 1. Scanner protection first — rejects malicious traffic early.
-2. Header validation — rejects malformed headers before replay evaluation.
-3. Replay protection — nonce checks on validated identifiers.
+2. Geolocation whitelisting — rejects non-permitted countries before endpoint processing.
+3. Header validation — rejects malformed headers before replay evaluation.
+4. Replay protection — nonce checks on validated identifiers.
 
 ## End-to-end flow: cleaned request
 

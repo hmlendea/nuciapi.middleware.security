@@ -24,6 +24,13 @@ Client -> Scanner (safe) -> HeaderValidation (valid) -> Replay (nonce exists)
 -> RequestAlreadyProcessedException -> Host exception handler -> Error response.
 ```
 
+## Flow: geolocation block
+
+```
+Client -> Scanner (safe) -> GeolocationWhitelist (country not permitted or lookup failed)
+-> Response 403 Forbidden (pipeline stops; downstream not invoked).
+```
+
 ## Flow: scanner block
 
 ```
@@ -38,6 +45,7 @@ Client -> Scanner (signature match or banned IP) -> Response 403 Forbidden
 | Missing/malformed required header or timestamp | `BadHttpRequestException` | Map to `400 Bad Request`. |
 | Duplicate nonce | `RequestAlreadyProcessedException` | Map to `400 Bad Request` typically (e.g. `409 Conflict` optional). |
 | Scanner detection or ban | HTTP `403 Forbidden` | Return directly, no exception translation required. |
+| Non-permitted country or failed geolocation lookup | HTTP `403 Forbidden` | Return directly, no exception translation required. |
 
 The library does not prescribe status mapping; consumers must configure exception handling.
 
