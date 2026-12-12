@@ -1,11 +1,13 @@
 # Configuration
 
-There is no runtime configuration for the package. All middleware behaviour, policy windows, expiry durations, and scanner deny-list patterns are compiled-in constants.
+Geolocation whitelisting is configured by the consumer through `GeolocationWhitelistSettings` or the country-code overload of `AddNuciApiGeolocationWhitelist`. Replay windows, scanner ban duration, and scanner deny-list patterns remain compiled-in constants.
 
 ## Sources
 
 | Setting | Source | Editable at runtime |
 |---------|--------|---------------------|
+| Permitted country codes | `GeolocationWhitelistSettings.PermittedCountryCodes` | At host composition |
+| Geolocation lookup cache duration | `GeolocationWhitelistSettings.LookupCacheDuration` | At host composition |
 | Replay skew / nonce expiry | Compiled `TimeSpan.FromMinutes(5)` | No |
 | IP-ban duration | Compiled `TimeSpan.FromHours(10)` | No |
 | Scanner signatures/deny-list | Compiled `ScannerProtectionMiddleware.cs` constants | No |

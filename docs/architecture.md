@@ -7,7 +7,8 @@ This document deep dives into the library's architecture, complementing the root
 `NuciApiMiddlewareSecurityExtensions` provides two kinds of public members:
 
 - `AddNuciApiScannerProtection` / `AddNuciApiReplayProtection`: register `IMemoryCache` in the consumer service collection.
-- `UseNuciApiScannerProtection` / `UseNuciApiHeaderValidation` / `UseNuciApiReplayProtection`: insert the corresponding middleware into `IApplicationBuilder`.
+- `AddNuciApiGeolocationWhitelist`: registers geolocation lookup, whitelist settings, and `IMemoryCache` in the consumer service collection.
+- `UseNuciApiScannerProtection` / `UseNuciApiGeolocationWhitelist` / `UseNuciApiHeaderValidation` / `UseNuciApiReplayProtection`: insert the corresponding middleware into `IApplicationBuilder`.
 
 ### Registration mechanics
 
@@ -30,6 +31,10 @@ Validates three headers in order: client ID must exceed three characters; reques
 ### Replay protection
 
 Parses headers without re-validating their format (it assumes header validation ran first). Enforces `± five minutes` skew against `DateTimeOffset.UtcNow`, then claims `nonce:{clientId}:{requestId}:{path}` via `IMemoryCache.GetOrCreate` with a five-minute absolute relative expiry. Duplicate detection happens before invoking the downstream delegate, so downstream failure leaves the nonce and retries are still blocked until expiry.
+
+### Geolocation whitelisting
+
+Resolves the client IP via the base `GetClientIpAddress`, queries `IGeolocationLookup` for its ISO 3166-1 alpha-2 country code, and caches the resulting decision under `nuciapi.middleware.geolocation-whitelist:{ip}` for the configured duration. Requests whose country is not in the configured whitelist, requests without a usable client IP, failed lookups, and provider errors return `403 Forbidden` without invoking the downstream delegate.
 
 ### Scanner protection
 
@@ -67,7 +72,7 @@ The package maintains no public interfaces or virtual methods. Extension happens
 |------------|-------|
 | Process-local cache | Replay and ban decisions are node-local; not cluster-wide |
 | Fixed windows | Five-minute skew/nonce expiry, ten-hour ban expiry — compiled constants |
-| College-owned ordering | Middleware placement is consumer-controlled (recommended: scanner, header validation, replay) |
+| Consumer-owned ordering | Middleware placement is consumer-controlled (recommended: scanner, geolocation whitelisting, header validation, replay) |
 | Deny-list dependence | Scanner recognises enumerated patterns; novel probes may pass, benign traffic may match |
 | Request-body inspection | Root requests buffer and read the body; host limits apply |
 | Exception translation | Invalid/duplicate requests produce exceptions, not package-generated responses |

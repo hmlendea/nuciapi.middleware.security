@@ -1,9 +1,10 @@
 # Repository overview
 
-`NuciAPI.Middleware.Security` is an ASP.NET Core middleware library for .NET 10 that adds opt-in request protections to consuming APIs. The package implements three independent protection concerns:
+`NuciAPI.Middleware.Security` is an ASP.NET Core middleware library for .NET 10 that adds opt-in request protections to consuming APIs. The package implements four independent protection concerns:
 
 - **Header validation** — rejects requests missing or malformed client ID, request ID, and timestamp headers.
 - **Replay protection** — rejects duplicate requests and timestamps outside a five-minute freshness window.
+- **Geolocation whitelisting** — resolves the client IP to a country and returns HTTP `403 Forbidden` unless that country is configured as permitted.
 - **Scanner protection** — detects recognised scanner signatures in paths, queries, headers, user agents, client hints, and resolved hostnames, then temporarily bans the client IP for ten hours with an HTTP `403 Forbidden` response.
 
 ## Scope
@@ -16,8 +17,10 @@
 
 | Entry point | Role |
 |-------------|------|
+| `NuciApiMiddlewareSecurityExtensions.AddNuciApiGeolocationWhitelist` | Registers geolocation lookup, whitelist settings, and cache (`IMemoryCache`) in DI. |
 | `NuciApiMiddlewareSecurityExtensions.AddNuciApiScannerProtection` | Registers scanner cache (`IMemoryCache`) in DI. |
 | `NuciApiMiddlewareSecurityExtensions.AddNuciApiReplayProtection` | Registers replay cache (`IMemoryCache`) in DI. |
+| `NuciApiMiddlewareSecurityExtensions.UseNuciApiGeolocationWhitelist` | Inserts `GeolocationWhitelistMiddleware` into the pipeline. |
 | `NuciApiMiddlewareSecurityExtensions.UseNuciApiScannerProtection` | Inserts `ScannerProtectionMiddleware` into the pipeline. |
 | `NuciApiMiddlewareSecurityExtensions.UseNuciApiHeaderValidation` | Inserts `HeaderValidationMiddleware` into the pipeline. |
 | `NuciApiMiddlewareSecurityExtensions.UseNuciApiReplayProtection` | Inserts `ReplayProtectionMiddleware` into the pipeline. |

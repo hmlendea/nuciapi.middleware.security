@@ -6,7 +6,7 @@
 |-----------|-----------|-----------|-----------------------------|
 | `BadHttpRequestException` | Missing/invalid `ClientId`, `RequestId`, or format-invalid `Timestamp` | Thrown from `HeaderValidationMiddleware` or `ReplayProtectionMiddleware` | Consumer-owned exception handler → API error response |
 | `RequestAlreadyProcessedException` | Composite nonce already claimed (`clientId + requestId + path`) within five minutes | Thrown from `ReplayProtectionMiddleware` | Consumer-owned exception handler → API error response |
-| HTTP `403 Forbidden` | Scanner match or IP ban | Set locally by `ScannerProtectionMiddleware`; downstream not invoked | No exception translation required |
+| HTTP `403 Forbidden` | Geolocation lookup failure, non-permitted country, scanner match, or IP ban | Set locally by the relevant middleware; downstream not invoked | No exception translation required |
 
 `RequestAlreadyProcessedException` base message: `Request '{requestId}' has already been processed.` and preserves `requestId`.
 

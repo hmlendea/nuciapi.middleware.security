@@ -12,6 +12,14 @@ The package holds transient security state in the consumer-provided `IMemoryCach
 - Expiry: absolute expiry of five minutes from claim.
 - Scope: process-local (`IMemoryCache` instance per host process).
 
+## Geolocation decision state
+
+- Cache key: `nuciapi.middleware.geolocation-whitelist:{ip}`.
+- Value: boolean permitted flag.
+- Creation: after a successful country lookup.
+- Expiry: the configured `GeolocationWhitelistSettings.LookupCacheDuration` (default one hour).
+- Scope: process-local (`IMemoryCache` instance per host process).
+
 ## Scanner IP ban state
 
 - Cache key: `nuciapi.middleware.banned-ip:{ip}`.
@@ -25,8 +33,9 @@ The package holds transient security state in the consumer-provided `IMemoryCach
 |---------|-----------|
 | Cache miss / eviction | Protection state expired or absent; request proceeds. |
 | Cache eviction mid-request | Entry may expire mid-request; duplicate semantics follow cache state. |
-| Process restart | All nonce and ban state lost. |
+| Process restart | All nonce, geolocation, and ban state lost. |
 | Hostname resolver returns empty | No blocking; resolver failure is not translated by the package. |
+| Geolocation lookup fails or the provider errors | Request returns HTTP `403 Forbidden`; the failure is not cached. |
 
 ## Multi-instance deployments
 

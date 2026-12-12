@@ -7,11 +7,25 @@ Per-component deep dives. For component responsibilities and dependencies, see r
 - Namespace: `NuciAPI.Middleware.Security`.
 - Kind: `public static class`.
 - Public API:
+  - `IServiceCollection AddNuciApiGeolocationWhitelist(IServiceCollection services, params string[] permittedCountryCodes)` → registers geolocation lookup, whitelist settings, and memory cache.
+  - `IServiceCollection AddNuciApiGeolocationWhitelist(IServiceCollection services, GeolocationWhitelistSettings settings)` → registers geolocation lookup, supplied whitelist settings, and memory cache.
   - `IServiceCollection AddNuciApiScannerProtection(IServiceCollection services)` → calls `services.AddMemoryCache()`.
   - `IServiceCollection AddNuciApiReplayProtection(IServiceCollection services)` → calls `services.AddMemoryCache()`.
+  - `IApplicationBuilder UseNuciApiGeolocationWhitelist(IApplicationBuilder app)` → `app.UseMiddleware<GeolocationWhitelistMiddleware>()`.
   - `IApplicationBuilder UseNuciApiHeaderValidation(IApplicationBuilder app)` → `app.UseMiddleware<HeaderValidationMiddleware>()`.
   - `IApplicationBuilder UseNuciApiScannerProtection(IApplicationBuilder app)` → `app.UseMiddleware<ScannerProtectionMiddleware>()`.
   - `IApplicationBuilder UseNuciApiReplayProtection(IApplicationBuilder app)` → `app.UseMiddleware<ReplayProtectionMiddleware>()`.
+
+## `GeolocationWhitelistSettings`
+
+- Kind: `public sealed class`.
+- `PermittedCountryCodes`: configured ISO 3166-1 alpha-2 country codes.
+- `LookupCacheDuration`: positive duration for caching each IP decision; defaults to one hour.
+
+## `GeolocationWhitelistMiddleware`
+
+- Kind: `internal sealed class`, derives from `NuciApiMiddleware`.
+- Resolves the client IP with `GetClientIpAddress`, looks up its country through `IGeolocationLookup`, caches the decision, and returns `403 Forbidden` when the country is not permitted or lookup fails.
 
 ## `HeaderValidationMiddleware`
 
@@ -85,6 +99,7 @@ Per-component deep dives. For component responsibilities and dependencies, see r
 |------|----------------|
 | `HeaderValidationMiddlewareTests.cs` | Valid and invalid client ID, request ID, and timestamp branches; forwarding. |
 | `ReplayProtectionMiddlewareTests.cs` | Timestamp skew, duplicate nonce, forwarding, null guard, expiry. |
+| `GeolocationWhitelistMiddlewareTests.cs` | Permitted and non-permitted countries, lookup failure, cached decisions, and forwarding. |
 | `ScannerProtectionMiddlewareTests.cs` | Banned IP short-circuit, `403` paths, safe forwarding, root-request rules, resolver substitution. |
 | `RequestAlreadyProcessedExceptionTests.cs` | Message formatting and request ID preservation. |
 

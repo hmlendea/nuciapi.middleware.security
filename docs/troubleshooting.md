@@ -2,7 +2,7 @@
 
 | Symptom | Probable cause | Resolution |
 |---------|----------------|------------|
-| Request blocked with `403` despite benign traffic | Scanner deny-list match or IP ban | Review matched signature against `ScannerProtectionMiddleware.cs`; ban clears after ten hours per IP |
+| Request blocked with `403` despite benign traffic | Geolocation country not permitted, lookup failure, scanner deny-list match, or IP ban | Review the configured country codes and provider response; for scanner matches review `ScannerProtectionMiddleware.cs`; bans clear after ten hours per IP |
 | `BadHttpRequestException` on valid-looking request | Malformed `ClientId` (≤3 chars), `RequestId` not uppercase GUID, or unparseable `Timestamp` | Ensure required headers conform to contracts in README `Data Formats and Protocols` |
 | Repeated accepted request blocked | Ten-hour ban on client IP or stale replay state | Wait for ban expiry; state is process-local and lost on restart |
 | Replay accepted across processes | Node-local `IMemoryCache` | Expected; multi-instance cut-over needs consumer-provided shared coordination |

@@ -15,6 +15,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         {
             string[] expectedTypes =
             {
+                "NuciAPI.Middleware.Security.GeolocationWhitelistMiddleware",
                 "NuciAPI.Middleware.Security.HeaderValidationMiddleware",
                 "NuciAPI.Middleware.Security.ReplayProtectionMiddleware",
                 "NuciAPI.Middleware.Security.ScannerProtectionMiddleware"

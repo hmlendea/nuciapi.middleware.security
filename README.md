@@ -48,7 +48,8 @@ Security middleware for ASP.NET Core APIs that validates request headers, reject
 - Reject duplicate requests and timestamps beyond the five-minute acceptance interval.
 - Detect recognised scanner signatures in request paths, query strings, headers, client hints, user agents, and resolved hostnames.
 - Temporarily prohibit scanner clients for ten hours and return HTTP `403 Forbidden`.
-- Activate header validation, replay protection, and scanner protection independently in an ASP.NET Core pipeline.
+- Permit requests only from configured countries through IP geolocation.
+- Activate header validation, replay protection, scanner protection, and geolocation whitelisting independently in an ASP.NET Core pipeline.
 
 ## 🚀 Usage
 
@@ -62,10 +63,12 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddNuciApiScannerProtection();
 builder.Services.AddNuciApiReplayProtection();
+builder.Services.AddNuciApiGeolocationWhitelist("RO", "IS");
 
 WebApplication application = builder.Build();
 
 application.UseNuciApiScannerProtection();
+application.UseNuciApiGeolocationWhitelist();
 application.UseNuciApiHeaderValidation();
 application.UseNuciApiReplayProtection();
 
@@ -75,18 +78,19 @@ application.Run();
 
 The recommended middleware order is:
 1. Scanner protection, so recognised malicious traffic is rejected early.
-2. Header validation, so malformed headers are rejected prior to replay evaluation.
-3. Replay protection, so nonce checks operate on validated identifiers.
+2. Geolocation whitelisting, so non-permitted countries are rejected before endpoint processing.
+3. Header validation, so malformed headers are rejected prior to replay evaluation.
+4. Replay protection, so nonce checks operate on validated identifiers.
 
-Header and replay validation throw `BadHttpRequestException` for invalid requests. Duplicate requests throw `RequestAlreadyProcessedException`, while scanner protection returns HTTP `403 Forbidden`. Configure the application's exception handling to map thrown exceptions to the preferred API responses.
+Header and replay validation throw `BadHttpRequestException` for invalid requests. Duplicate requests throw `RequestAlreadyProcessedException`, while scanner protection and geolocation whitelisting return HTTP `403 Forbidden`. Configure the application's exception handling to map thrown exceptions to the preferred API responses.
 
 Clients using header or replay protection must supply the headers documented in [Data Formats and Protocols](#data-formats-and-protocols).
 
 ## ⚠️ Known Limitations
 
 - Replay nonces and scanner bans use process-local `IMemoryCache`; multiple application instances do not share this state.
-- Scanner protection depends on accurate client IP resolution, so reverse proxy forwarding must be configured correctly.
-- Protection intervals and scanner signatures are fixed by the package and do not expose public configuration options.
+- Scanner protection and geolocation whitelisting depend on accurate client IP resolution, so reverse proxy forwarding must be configured correctly.
+- Protection intervals and scanner signatures are fixed by the package; geolocation country codes and lookup cache duration are consumer-configured.
 
 ## 📦 Installation
 
@@ -128,14 +132,15 @@ dotnet add package NuciAPI.Middleware.Security --source ./downloads
 
 ## 🛡️ Privacy and Data
 
-NuciAPI.Middleware.Security processes request headers, identifiers, request paths, and client addresses in the host process to validate requests, detect replays, and block scanners, and does not transmit personal data to the project maintainers or external services.
+NuciAPI.Middleware.Security processes request headers, identifiers, request paths, and client addresses to validate requests, detect replays, block scanners, and optionally resolve client countries through the configured geolocation provider. It does not transmit data to the project maintainers.
 
 For the detailed description of how the application handles privacy and personal data, see the [Privacy Statement](./PRIVACY.md).
 
 | Data | Purpose | Storage | Retention | Optional |
 |------|---------|---------|-----------|----------|
 | Client identifier, request identifier, and request path | Detect replayed requests | Process-local `IMemoryCache` | Five minutes | No, when replay protection is active |
-| Client IP address | Enforce temporary scanner bans | Process-local `IMemoryCache` | Ten hours | No, when scanner protection is active |
+| Client IP address | Resolve country and enforce temporary scanner bans | Geolocation provider and process-local `IMemoryCache` | Provider-defined and ten hours | No, when the relevant protection is active |
+| Geolocation country decision | Enforce configured country access | Process-local `IMemoryCache` | Configured cache duration | No, when geolocation whitelisting is active |
 | Selected headers and root-request body | Evaluate scanner signatures and vacant root requests | Not persisted by this package | Request lifetime | No, when scanner protection is active |
 
 ## 🛠️ Development
@@ -203,7 +208,8 @@ Before publishing, configure a NuGet.org Trusted Publishing policy for owner `hm
 |---------|---------|-------|---------|
 | `Microsoft.AspNetCore.App` | 10.0 | Runtime | Provides the ASP.NET Core middleware and HTTP abstractions. |
 | `NuciAPI.Middleware` | 2.0.2 | Runtime | Provides the base middleware contract and shared header names. |
-| `NuciWeb.HTTP` | 1.7.1 | Runtime | Provides client IP and hostname network utilities. |
+| `NuciWeb.Geolocation` | 1.0.0 | Runtime | Resolves client IP addresses to country codes. |
+| `NuciWeb.HTTP` | 1.7.3 | Runtime | Provides client IP and hostname network utilities. |
 | `Microsoft.NET.Test.Sdk` | 18.3.0 | Test | Executes tests via the .NET test host. |
 | `Moq` | 4.20.72 | Test | Provides test doubles. |
 | `NUnit` | 4.5.1 | Test | Provides the unit-testing framework. |
@@ -225,9 +231,9 @@ The solution separates the distributable middleware library from its NUnit test 
 ### Projects and Packages
 
 | Project | Type | Purpose |
-|---------|------|---------|
-| [NuciAPI.Middleware.Security](./NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj) | NuGet library | Implements header validation, replay protection, and scanner protection. |
-| [NuciAPI.Middleware.Security.ArchitectureTests](./NuciAPI.Middleware.Security.ArchitectureTests/NuciAPI.Middleware.Security.ArchitectureTests.csproj) | Architecture test project | Verifies dependency rules and project/source file conventions. |
+|---------|------|---------|scanner protection, and geolocation whitelisting
+| [NuciAPI.Middleware.Securi
+| [NuciAPI.Middleware.Security](./NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj) | NuGet library | Implements header validation, replay protection, scanner protection, and geolocation whitelistingies dependency rules and project/source file conventions. |
 | [NuciAPI.Middleware.Security.IntegrationTests](./NuciAPI.Middleware.Security.IntegrationTests/NuciAPI.Middleware.Security.IntegrationTests.csproj) | NUnit integration test project | Verifies the hosted middleware pipeline, HTTP responses, validation, replay protection, scanner bans, and endpoint delegation. |
 | [NuciAPI.Middleware.Security.UnitTests](./NuciAPI.Middleware.Security.UnitTests/NuciAPI.Middleware.Security.UnitTests.csproj) | NUnit test project | Verifies middleware registration, validation, replay detection, and scanner filtering. |
 
@@ -243,7 +249,7 @@ The solution separates the distributable middleware library from its NUnit test 
 
 ## 🏗️ Architecture
 
-NuciAPI.Middleware.Security is an ASP.NET Core middleware pipeline library composed of independent scanner, header-validation, and replay-protection components backed by process-local `IMemoryCache` state, with consumers owning host composition, middleware ordering, and exception translation.
+NuciAPI.Middleware.Security is an ASP.NET Core middleware pipeline library composed of independent scanner, geolocation-whitelisting, header-validation, and replay-protection components backed by process-local `IMemoryCache` state, with consumers owning host composition, middleware ordering, and exception translation.
 
 See the [Architecture Documentation](./ARCHITECTURE.md) for the system context, principal components, runtime processes, ownership boundaries, dependencies, constraints, and extension points.
 
