@@ -49,12 +49,29 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_UnsuccessfulLookup_When_InvokeAsync_Then_ReturnsForbidden()
+        public async Task Given_UnsuccessfulLookup_When_InvokeAsync_Then_ReturnsForbiddenByDefault()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.43", default))
                 .ReturnsAsync(new GeolocationResult { Status = "fail" });
             GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => { });
+            DefaultHttpContext context = CreateContext("198.51.100.43");
+
+            await middleware.InvokeAsync(context);
+
+            Assert.That(context.Response.StatusCode, Is.EqualTo(StatusCodes.Status403Forbidden));
+        }
+
+        [Test]
+        public async Task Given_UnsuccessfulLookupAndBlockingOnFailure_When_InvokeAsync_Then_ReturnsForbidden()
+        {
+            Mock<IGeolocationLookup> lookup = new();
+            lookup.Setup(value => value.GetGeolocation("198.51.100.43", default))
+                .ReturnsAsync(new GeolocationResult { Status = "fail" });
+            GeolocationWhitelistMiddleware middleware = CreateMiddleware(
+                lookup.Object,
+                () => { },
+                CreateBlockingOnFailureSettings());
             DefaultHttpContext context = CreateContext("198.51.100.43");
 
             await middleware.InvokeAsync(context);
@@ -75,7 +92,7 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_NullCountryCode_When_InvokeAsync_Then_ReturnsForbidden()
+        public async Task Given_NullCountryCode_When_InvokeAsync_Then_ReturnsForbiddenByDefault()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.51", default))
@@ -89,12 +106,15 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_EmptyCountryCode_When_InvokeAsync_Then_ReturnsForbidden()
+        public async Task Given_EmptyCountryCodeAndBlockingOnFailure_When_InvokeAsync_Then_ReturnsForbidden()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.52", default))
                 .ReturnsAsync(new GeolocationResult { Status = "success", CountryCode = string.Empty });
-            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => { });
+            GeolocationWhitelistMiddleware middleware = CreateMiddleware(
+                lookup.Object,
+                () => { },
+                CreateBlockingOnFailureSettings());
             DefaultHttpContext context = CreateContext("198.51.100.52");
 
             await middleware.InvokeAsync(context);
@@ -103,12 +123,15 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_NullLookupResult_When_InvokeAsync_Then_ReturnsForbidden()
+        public async Task Given_NullLookupResultAndBlockingOnFailure_When_InvokeAsync_Then_ReturnsForbidden()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.53", default))
                 .ReturnsAsync((GeolocationResult)null!);
-            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => { });
+            GeolocationWhitelistMiddleware middleware = CreateMiddleware(
+                lookup.Object,
+                () => { },
+                CreateBlockingOnFailureSettings());
             DefaultHttpContext context = CreateContext("198.51.100.53");
 
             await middleware.InvokeAsync(context);
@@ -117,7 +140,7 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_LookupThrowsHttpRequestException_When_InvokeAsync_Then_ReturnsForbidden()
+        public async Task Given_LookupThrowsHttpRequestException_When_InvokeAsync_Then_ReturnsForbiddenByDefault()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.54", default))
@@ -131,12 +154,15 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_LookupThrowsInvalidOperationException_When_InvokeAsync_Then_ReturnsForbidden()
+        public async Task Given_LookupThrowsInvalidOperationExceptionAndBlockingOnFailure_When_InvokeAsync_Then_ReturnsForbidden()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.55", default))
                 .ThrowsAsync(new System.InvalidOperationException("boom"));
-            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => { });
+            GeolocationWhitelistMiddleware middleware = CreateMiddleware(
+                lookup.Object,
+                () => { },
+                CreateBlockingOnFailureSettings());
             DefaultHttpContext context = CreateContext("198.51.100.55");
 
             await middleware.InvokeAsync(context);
@@ -260,7 +286,16 @@ namespace NuciAPI.Middleware.UnitTests.Security
 
         private static GeolocationWhitelistMiddleware CreateMiddleware(
             IGeolocationLookup lookup,
-            System.Action nextAction)
+            Action nextAction)
+            => CreateMiddleware(
+                lookup,
+                nextAction,
+                new GeolocationWhitelistSettings { PermittedCountryCodes = ["RO"] });
+
+        private static GeolocationWhitelistMiddleware CreateMiddleware(
+            IGeolocationLookup lookup,
+            Action nextAction,
+            GeolocationWhitelistSettings settings)
             => new(
                 _ =>
                 {
@@ -269,7 +304,14 @@ namespace NuciAPI.Middleware.UnitTests.Security
                 },
                 lookup,
                 new MemoryCache(new MemoryCacheOptions()),
-                new GeolocationWhitelistSettings { PermittedCountryCodes = ["RO"] });
+                settings);
+
+        private static GeolocationWhitelistSettings CreateBlockingOnFailureSettings()
+            => new()
+            {
+                PermittedCountryCodes = ["RO"],
+                AreRequestsPermittedWhenLookupFails = false,
+            };
 
         private static Mock<IGeolocationLookup> CreateLookup(string countryCode)
         {

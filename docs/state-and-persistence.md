@@ -35,7 +35,7 @@ The package holds transient security state in the consumer-provided `IMemoryCach
 | Cache eviction mid-request | Entry may expire mid-request; duplicate semantics follow cache state. |
 | Process restart | All nonce, geolocation, and ban state lost. |
 | Hostname resolver returns empty | No blocking; resolver failure is not translated by the package. |
-| Geolocation lookup fails or the provider errors | Request returns HTTP `403 Forbidden`; the failure is not cached. |
+| Geolocation lookup fails or the provider errors | Request returns HTTP `403 Forbidden` by default, or proceeds when configured to fail open; the failure is not cached. |
 
 ## Multi-instance deployments
 

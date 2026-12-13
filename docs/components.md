@@ -21,11 +21,12 @@ Per-component deep dives. For component responsibilities and dependencies, see r
 - Kind: `public sealed class`.
 - `PermittedCountryCodes`: configured ISO 3166-1 alpha-2 country codes.
 - `LookupCacheDuration`: positive duration for caching each IP decision; defaults to one hour.
+- `AreRequestsPermittedWhenLookupFails`: permits requests when the provider fails or returns no country; defaults to `false`.
 
 ## `GeolocationWhitelistMiddleware`
 
 - Kind: `internal sealed class`, derives from `NuciApiMiddleware`.
-- Resolves the client IP with `GetClientIpAddress`, looks up its country through `IGeolocationLookup`, caches the decision, and returns `403 Forbidden` when the country is not permitted or lookup fails.
+- Resolves the client IP with `GetClientIpAddress`, looks up its country through `IGeolocationLookup`, caches successful decisions, and returns `403 Forbidden` for non-permitted countries or lookup failures when `AreRequestsPermittedWhenLookupFails` is `false`.
 
 ## `HeaderValidationMiddleware`
 

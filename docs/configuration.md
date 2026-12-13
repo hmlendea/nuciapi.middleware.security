@@ -8,6 +8,7 @@ Geolocation whitelisting is configured by the consumer through `GeolocationWhite
 |---------|--------|---------------------|
 | Permitted country codes | `GeolocationWhitelistSettings.PermittedCountryCodes` | At host composition |
 | Geolocation lookup cache duration | `GeolocationWhitelistSettings.LookupCacheDuration` | At host composition |
+| Geolocation lookup-failure behaviour | `GeolocationWhitelistSettings.AreRequestsPermittedWhenLookupFails` | At host composition |
 | Replay skew / nonce expiry | Compiled `TimeSpan.FromMinutes(5)` | No |
 | IP-ban duration | Compiled `TimeSpan.FromHours(10)` | No |
 | Scanner signatures/deny-list | Compiled `ScannerProtectionMiddleware.cs` constants | No |

@@ -20,6 +20,12 @@ namespace NuciAPI.Middleware.Security
         public TimeSpan LookupCacheDuration { get; set; } = TimeSpan.FromHours(1);
 
         /// <summary>
+        /// Gets or sets a value indicating whether requests are permitted when the geolocation lookup fails.
+        /// Defaults to <see langword="false"/> to preserve the original fail-closed behaviour.
+        /// </summary>
+        public bool AreRequestsPermittedWhenLookupFails { get; set; }
+
+        /// <summary>
         /// Gets the permitted country codes as a normalised collection of two-letter codes.
         /// </summary>
         /// <returns>The normalised permitted country codes.</returns>
