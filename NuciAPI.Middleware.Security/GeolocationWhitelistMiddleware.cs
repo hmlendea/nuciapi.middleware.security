@@ -18,6 +18,7 @@ namespace NuciAPI.Middleware.Security
         private readonly IMemoryCache memoryCache;
         private readonly TimeSpan lookupCacheDuration;
         private readonly HashSet<string> permittedCountryCodes;
+        private readonly bool areRequestsPermittedWhenLookupFails;
 
         internal GeolocationWhitelistMiddleware(
             RequestDelegate next,
@@ -40,6 +41,7 @@ namespace NuciAPI.Middleware.Security
             this.memoryCache = memoryCache;
             lookupCacheDuration = settings.LookupCacheDuration;
             permittedCountryCodes = settings.GetPermittedCountryCodes();
+            areRequestsPermittedWhenLookupFails = settings.AreRequestsPermittedWhenLookupFails;
         }
 
         public override async Task InvokeAsync(HttpContext context)
@@ -80,16 +82,16 @@ namespace NuciAPI.Middleware.Security
             }
             catch (HttpRequestException)
             {
-                return false;
+                return areRequestsPermittedWhenLookupFails;
             }
             catch (InvalidOperationException)
             {
-                return false;
+                return areRequestsPermittedWhenLookupFails;
             }
 
             if (string.IsNullOrWhiteSpace(countryCode))
             {
-                return false;
+                return areRequestsPermittedWhenLookupFails;
             }
 
             bool isPermitted = permittedCountryCodes.Contains(countryCode);

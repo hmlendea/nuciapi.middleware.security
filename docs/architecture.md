@@ -34,7 +34,7 @@ Parses headers without re-validating their format (it assumes header validation 
 
 ### Geolocation whitelisting
 
-Resolves the client IP via the base `GetClientIpAddress`, queries `IGeolocationLookup` for its ISO 3166-1 alpha-2 country code, and caches the resulting decision under `nuciapi.middleware.geolocation-whitelist:{ip}` for the configured duration. Requests whose country is not in the configured whitelist, requests without a usable client IP, failed lookups, and provider errors return `403 Forbidden` without invoking the downstream delegate.
+Resolves the client IP via the base `GetClientIpAddress`, queries `IGeolocationLookup` for its ISO 3166-1 alpha-2 country code, and caches successful decisions under `nuciapi.middleware.geolocation-whitelist:{ip}` for the configured duration. Requests whose country is not in the configured whitelist or requests without a usable client IP return `403 Forbidden`. Failed lookups and provider errors proceed by default and can be configured to return `403 Forbidden`.
 
 ### Scanner protection
 

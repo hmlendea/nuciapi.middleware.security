@@ -59,6 +59,24 @@ namespace NuciAPI.Middleware.UnitTests.Security
                 Is.False);
         }
 
+        [Test]
+        public async Task GivenFailedLookup_WhenInvokeAsync_ThenDoesNotCacheDecision()
+        {
+            Mock<IGeolocationLookup> lookup = new();
+            lookup.Setup(value => value.GetGeolocation("198.51.100.62", default))
+                .ReturnsAsync(new GeolocationResult { Status = "fail" });
+            RecordingMemoryCache cache = new();
+            GeolocationWhitelistMiddleware middleware = new(
+                _ => Task.CompletedTask,
+                lookup.Object,
+                cache,
+                new GeolocationWhitelistSettings { PermittedCountryCodes = ["RO"] });
+
+            await middleware.InvokeAsync(CreateContext("198.51.100.62"));
+
+            Assert.That(cache.Entries, Is.Empty);
+        }
+
         private static DefaultHttpContext CreateContext(string ipAddress)
         {
             DefaultHttpContext context = new();
