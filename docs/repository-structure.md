@@ -3,7 +3,7 @@
 ## Source tree layout
 
 ```
-NuciAPI.Middleware.Security.sln
+NuciAPI.Middleware.Security.slnx
 NuciAPI.Middleware.Security/
   AssemblyInfo.cs
   GeolocationWhitelistMiddleware.cs

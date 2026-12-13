@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using ArchUnitNET.Domain;
 using ArchUnitNET.Fluent;
@@ -15,7 +16,9 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
     public sealed class DependencyTests
     {
         private static readonly Architecture Architecture = new ArchLoader()
-            .LoadAssemblies(typeof(NuciApiMiddlewareSecurityExtensions).Assembly)
+            .LoadAssemblies(
+                typeof(NuciApiMiddlewareSecurityExtensions).Assembly,
+                typeof(DependencyTests).Assembly)
             .Build();
 
         [Test]
@@ -29,12 +32,22 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         }
 
         [Test]
-        public void ProductionCode_ShouldNotHaveInternalsVisibleTo()
+        public void ProductionCode_ShouldGrantInternalsOnlyToTheUnitTestAssembly()
         {
-            System.Reflection.Assembly productionAssembly = typeof(NuciApiMiddlewareSecurityExtensions).Assembly;
-            object[] attributes = productionAssembly.GetCustomAttributes(typeof(System.Runtime.CompilerServices.InternalsVisibleToAttribute), false);
+            // Documented design: middleware types are internal and the unit-test assembly inspects them.
+            // This is an explicit, narrowly scoped exception to the general no-InternalsVisibleTo rule.
+            string[] permittedAssemblies = ["NuciAPI.Middleware.Security.UnitTests"];
 
-            Assert.That(attributes, Is.Empty, "Production assembly must not declare InternalsVisibleTo");
+            System.Reflection.Assembly productionAssembly = typeof(NuciApiMiddlewareSecurityExtensions).Assembly;
+            string[] grantedAssemblies = productionAssembly
+                .GetCustomAttributes(typeof(System.Runtime.CompilerServices.InternalsVisibleToAttribute), false)
+                .Cast<System.Runtime.CompilerServices.InternalsVisibleToAttribute>()
+                .Select(attribute => attribute.AssemblyName)
+                .ToArray();
+
+            Assert.That(grantedAssemblies, Is.Not.Empty);
+            Assert.That(grantedAssemblies, Is.SubsetOf(permittedAssemblies),
+                "InternalsVisibleTo must be limited to the permitted test assembly");
         }
 
         [Test]

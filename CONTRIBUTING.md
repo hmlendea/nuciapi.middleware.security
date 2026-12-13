@@ -46,7 +46,7 @@ git clone https://github.com/hmlendea/nuciapi.middleware.security.git
 cd nuciapi.middleware.security
 
 # Install dependencies
-dotnet restore NuciAPI.Middleware.Security.sln
+dotnet restore NuciAPI.Middleware.Security.slnx
 ```
 
 #### Making Changes
@@ -54,7 +54,7 @@ dotnet restore NuciAPI.Middleware.Security.sln
 1. Fork the repository.
 2. Create a feature branch: `git checkout -b feature/your-feature-name`
 3. Make your changes.
-4. Run tests: `dotnet test NuciAPI.Middleware.Security.sln`
+4. Run tests: `dotnet test NuciAPI.Middleware.Security.slnx`
 5. Commit with clear and descriptive messages.
 6. Push to your fork.
 7. Open a Pull Request.
@@ -71,7 +71,7 @@ dotnet restore NuciAPI.Middleware.Security.sln
 
 ```bash
 # Run all tests
-dotnet test NuciAPI.Middleware.Security.sln
+dotnet test NuciAPI.Middleware.Security.slnx
 
 # Run specific test suite
 dotnet test NuciAPI.Middleware.Security.IntegrationTests/NuciAPI.Middleware.Security.IntegrationTests.csproj

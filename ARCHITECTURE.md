@@ -381,13 +381,13 @@ The integration test project verifies the registered middleware pipeline, observ
 Execute the principal automated verification with:
 
 ```bash
-dotnet test NuciAPI.Middleware.Security.sln
+dotnet test NuciAPI.Middleware.Security.slnx
 ```
 
 The production project can be compiled independently with:
 
 ```bash
-dotnet build NuciAPI.Middleware.Security.sln
+dotnet build NuciAPI.Middleware.Security.slnx
 ```
 
 ## ⚠️ Design Constraints
@@ -430,7 +430,7 @@ The current public registration calls `AddMemoryCache`; a distributed implementa
 | Architecture tests | [NuciAPI.Middleware.Security.ArchitectureTests](NuciAPI.Middleware.Security.ArchitectureTests) |
 | Integration tests | [NuciAPI.Middleware.Security.IntegrationTests](NuciAPI.Middleware.Security.IntegrationTests) |
 | Unit tests | [NuciAPI.Middleware.Security.UnitTests](NuciAPI.Middleware.Security.UnitTests) |
-| Solution definition | [NuciAPI.Middleware.Security.sln](NuciAPI.Middleware.Security.sln) |
+| Solution definition | [NuciAPI.Middleware.Security.slnx](NuciAPI.Middleware.Security.slnx) |
 
 ## 📚 Related Documentation
 

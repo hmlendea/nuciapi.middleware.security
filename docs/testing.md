@@ -13,8 +13,8 @@ Automated tests are organised into three projects and run through the .NET test 
 ## Commands
 
 ```bash
-dotnet test NuciAPI.Middleware.Security.sln
-dotnet build NuciAPI.Middleware.Security.sln
+dotnet test NuciAPI.Middleware.Security.slnx
+dotnet build NuciAPI.Middleware.Security.slnx
 ```
 
 ## Coverage

@@ -56,8 +56,8 @@ Clients using header validation or replay protection must supply:
 ```bash
 git clone https://github.com/hmlendea/nuciapi.middleware.security.git
 cd nuciapi.middleware.security
-dotnet build NuciAPI.Middleware.Security.sln
-dotnet test NuciAPI.Middleware.Security.sln
+dotnet build NuciAPI.Middleware.Security.slnx
+dotnet test NuciAPI.Middleware.Security.slnx
 ```
 
 A consumer-owned exception handler must translate `BadHttpRequestException` and `RequestAlreadyProcessedException` into API responses. See [architecture](./architecture.md) and [behaviour and flows](./behaviour.md).
