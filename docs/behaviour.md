@@ -4,7 +4,7 @@ User-facing security behaviours and end-to-end request flows.
 
 ## Geolocation whitelist behaviour
 
-When enabled, the middleware resolves the request client IP through `NuciWeb.Geolocation`, caches successful country decisions for the configured duration, and forwards requests whose ISO 3166-1 alpha-2 country code is configured. Missing IP addresses and non-permitted countries return HTTP `403 Forbidden`. Unsuccessful lookups and provider errors are permitted by default; set `AreRequestsPermittedWhenLookupFails` to `false` to return `403 Forbidden` without invoking the downstream delegate.
+When enabled, the middleware resolves the request client IP through `NuciWeb.Geolocation`, caches successful country decisions for the configured duration, and forwards requests whose ISO 3166-1 alpha-2 country code is configured. Missing IP addresses, unsuccessful lookups, provider errors, and non-permitted countries return HTTP `403 Forbidden` by default. Set `AreRequestsPermittedWhenLookupFails` to `true` to permit requests when the lookup fails.
 
 ## Header validation behaviour
 

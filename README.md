@@ -82,7 +82,7 @@ The recommended middleware order is:
 3. Header validation, so malformed headers are rejected prior to replay evaluation.
 4. Replay protection, so nonce checks operate on validated identifiers.
 
-Header and replay validation throw `BadHttpRequestException` for invalid requests. Duplicate requests throw `RequestAlreadyProcessedException`, while scanner protection and non-permitted geolocation countries return HTTP `403 Forbidden`. Geolocation lookup failures are permitted by default and can be configured to return `403 Forbidden`. Configure the application's exception handling to map thrown exceptions to the preferred API responses.
+Header and replay validation throw `BadHttpRequestException` for invalid requests. Duplicate requests throw `RequestAlreadyProcessedException`, while scanner protection and geolocation whitelisting return HTTP `403 Forbidden` when they reject a request. Geolocation lookup failures are blocked by default and can be configured to allow requests. Configure the application's exception handling to map thrown exceptions to the preferred API responses.
 
 Clients using header or replay protection must supply the headers documented in [Data Formats and Protocols](#data-formats-and-protocols).
 
@@ -90,7 +90,7 @@ Clients using header or replay protection must supply the headers documented in 
 
 - Replay nonces and scanner bans use process-local `IMemoryCache`; multiple application instances do not share this state.
 - Scanner protection and geolocation whitelisting depend on accurate client IP resolution, so reverse proxy forwarding must be configured correctly.
-- Protection intervals and scanner signatures are fixed by the package; geolocation country codes, lookup cache duration, and lookup-failure behaviour are consumer-configured.
+- Protection intervals and scanner signatures are fixed by the package; geolocation country codes, lookup cache duration, and lookup-failure behaviour are consumer-configured. Lookup failures are blocked by default.
 
 ## 📦 Installation
 

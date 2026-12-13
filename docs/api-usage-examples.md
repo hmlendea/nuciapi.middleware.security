@@ -45,7 +45,7 @@ Client -> Scanner (signature match or banned IP) -> Response 403 Forbidden
 | Missing/malformed required header or timestamp | `BadHttpRequestException` | Map to `400 Bad Request`. |
 | Duplicate nonce | `RequestAlreadyProcessedException` | Map to `400 Bad Request` typically (e.g. `409 Conflict` optional). |
 | Scanner detection or ban | HTTP `403 Forbidden` | Return directly, no exception translation required. |
-| Non-permitted country or configured fail-closed geolocation lookup | HTTP `403 Forbidden` | Return directly, no exception translation required. |
+| Non-permitted country or geolocation lookup failure | HTTP `403 Forbidden` by default | Set `AreRequestsPermittedWhenLookupFails` to `true` to allow lookup failures. |
 
 The library does not prescribe status mapping; consumers must configure exception handling.
 

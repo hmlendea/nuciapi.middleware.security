@@ -4,7 +4,7 @@
 No. All replay and scanner state is process-local `IMemoryCache`. Multi-instance deployments see independent caches per instance unless consumers add shared coordination.
 
 **Are policy windows configurable?**
-Replay skew/nonce retention and ten-hour IP bans are compiled constants. Geolocation permitted countries, decision-cache duration, and lookup-failure behaviour are configured through `GeolocationWhitelistSettings`. Lookup failures are permitted by default.
+Replay skew/nonce retention and ten-hour IP bans are compiled constants. Geolocation permitted countries, decision-cache duration, and lookup-failure behaviour are configured through `GeolocationWhitelistSettings`. Lookup failures are blocked by default.
 
 **Does the package log request contents?**
 No. The package neither logs nor persists request headers, paths, query, bodies, or client addresses.

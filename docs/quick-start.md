@@ -47,7 +47,7 @@ Clients using header validation or replay protection must supply:
 | Timestamp outside ± five minutes | `BadHttpRequestException` propagated to host |
 | Same client ID + request ID + path repeated within five minutes | `RequestAlreadyProcessedException` |
 | Client country not configured | HTTP `403 Forbidden`, pipeline stopped |
-| Geolocation lookup fails | Request proceeds by default; set `AreRequestsPermittedWhenLookupFails` to `false` to return HTTP `403 Forbidden` |
+| Geolocation lookup fails | HTTP `403 Forbidden` by default; set `AreRequestsPermittedWhenLookupFails` to `true` to allow the request |
 | Scanner signature detected or IP banned | HTTP `403 Forbidden`, pipeline stopped |
 | All checks pass | Request reaches downstream middleware/endpoints |
 

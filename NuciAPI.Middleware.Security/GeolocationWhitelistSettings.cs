@@ -21,9 +21,9 @@ namespace NuciAPI.Middleware.Security
 
         /// <summary>
         /// Gets or sets a value indicating whether requests are permitted when the geolocation lookup fails.
-        /// Defaults to <see langword="true"/>, so that provider outages do not reject legitimate traffic.
+        /// Defaults to <see langword="false"/> to preserve the original fail-closed behaviour.
         /// </summary>
-        public bool AreRequestsPermittedWhenLookupFails { get; set; } = true;
+        public bool AreRequestsPermittedWhenLookupFails { get; set; }
 
         /// <summary>
         /// Gets the permitted country codes as a normalised collection of two-letter codes.

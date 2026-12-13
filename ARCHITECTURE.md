@@ -108,11 +108,10 @@ sequenceDiagram
     else Safe request
         S->>G: Invoke next delegate
         G->>G: Resolve client country
-        alt Country not permitted or lookup failure configured to block
-            G-->>H: Set 403 Forbidden
+        alt Country not permitted or lookup failure
+            G-->>H: Set 403 Forbidden by default
             H-->>C: 403 response
-        else Permitted country or lookup failure permitted
-
+        else Permitted country or configured lookup failure
             G->>V: Invoke next delegate
             V->>V: Validate client ID, request ID, timestamp
             V->>R: Invoke next delegate
@@ -131,7 +130,7 @@ sequenceDiagram
 The principal runtime sequence is:
 1. The consumer host invokes the configured security middleware for each request.
 2. Scanner protection checks an existing IP ban and then normalises and evaluates path, query, selected headers, root-request shape, and resolved hostnames.
-3. Geolocation whitelisting resolves the client IP, rejects non-permitted countries, permits lookup failures by default or rejects them when configured, and caches successful country decisions.
+3. Geolocation whitelisting resolves the client IP, rejects non-permitted countries and lookup failures by default, permits failures when configured, and caches successful country decisions.
 4. Header validation reads the required NuciAPI headers and rejects missing or malformed values.
 5. Replay protection parses the timestamp, enforces a plus-or-minus five-minute window, and claims `client ID + request ID + request path` in `IMemoryCache`.
 6. Accepted requests reach the consumer pipeline; blocked requests receive `403`, while validation and replay failures propagate as exceptions to the consumer's error handler.

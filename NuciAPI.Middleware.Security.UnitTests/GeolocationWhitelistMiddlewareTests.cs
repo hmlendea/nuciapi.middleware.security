@@ -49,17 +49,17 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_UnsuccessfulLookup_When_InvokeAsync_Then_InvokesNextDelegateByDefault()
+        public async Task Given_UnsuccessfulLookup_When_InvokeAsync_Then_ReturnsForbiddenByDefault()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.43", default))
                 .ReturnsAsync(new GeolocationResult { Status = "fail" });
-            bool wasInvoked = false;
-            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => wasInvoked = true);
+            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => { });
+            DefaultHttpContext context = CreateContext("198.51.100.43");
 
-            await middleware.InvokeAsync(CreateContext("198.51.100.43"));
+            await middleware.InvokeAsync(context);
 
-            Assert.That(wasInvoked, Is.True);
+            Assert.That(context.Response.StatusCode, Is.EqualTo(StatusCodes.Status403Forbidden));
         }
 
         [Test]
@@ -92,17 +92,17 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_NullCountryCode_When_InvokeAsync_Then_InvokesNextDelegateByDefault()
+        public async Task Given_NullCountryCode_When_InvokeAsync_Then_ReturnsForbiddenByDefault()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.51", default))
                 .ReturnsAsync(new GeolocationResult { Status = "success", CountryCode = null! });
-            bool wasInvoked = false;
-            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => wasInvoked = true);
+            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => { });
+            DefaultHttpContext context = CreateContext("198.51.100.51");
 
-            await middleware.InvokeAsync(CreateContext("198.51.100.51"));
+            await middleware.InvokeAsync(context);
 
-            Assert.That(wasInvoked, Is.True);
+            Assert.That(context.Response.StatusCode, Is.EqualTo(StatusCodes.Status403Forbidden));
         }
 
         [Test]
@@ -140,17 +140,17 @@ namespace NuciAPI.Middleware.UnitTests.Security
         }
 
         [Test]
-        public async Task Given_LookupThrowsHttpRequestException_When_InvokeAsync_Then_InvokesNextDelegateByDefault()
+        public async Task Given_LookupThrowsHttpRequestException_When_InvokeAsync_Then_ReturnsForbiddenByDefault()
         {
             Mock<IGeolocationLookup> lookup = new();
             lookup.Setup(value => value.GetGeolocation("198.51.100.54", default))
                 .ThrowsAsync(new System.Net.Http.HttpRequestException("boom"));
-            bool wasInvoked = false;
-            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => wasInvoked = true);
+            GeolocationWhitelistMiddleware middleware = CreateMiddleware(lookup.Object, () => { });
+            DefaultHttpContext context = CreateContext("198.51.100.54");
 
-            await middleware.InvokeAsync(CreateContext("198.51.100.54"));
+            await middleware.InvokeAsync(context);
 
-            Assert.That(wasInvoked, Is.True);
+            Assert.That(context.Response.StatusCode, Is.EqualTo(StatusCodes.Status403Forbidden));
         }
 
         [Test]

@@ -55,10 +55,10 @@ namespace NuciAPI.Middleware.UnitTests.Security
                 Is.EqualTo(TimeSpan.FromHours(1)));
 
         [Test]
-        public void GivenDefaultSettings_WhenConstructing_ThenPermitsRequestsWhenLookupFails()
+        public void GivenDefaultSettings_WhenConstructing_ThenBlocksRequestsWhenLookupFails()
             => Assert.That(
                 new GeolocationWhitelistSettings().AreRequestsPermittedWhenLookupFails,
-                Is.True);
+                Is.False);
 
         [Test]
         public void GivenNullCountryCodes_WhenGettingPermittedCountryCodes_ThenThrowsArgumentNullException()

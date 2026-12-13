@@ -21,7 +21,7 @@ Per-component deep dives. For component responsibilities and dependencies, see r
 - Kind: `public sealed class`.
 - `PermittedCountryCodes`: configured ISO 3166-1 alpha-2 country codes.
 - `LookupCacheDuration`: positive duration for caching each IP decision; defaults to one hour.
-- `AreRequestsPermittedWhenLookupFails`: permits requests when the provider fails or returns no country; defaults to `true`.
+- `AreRequestsPermittedWhenLookupFails`: permits requests when the provider fails or returns no country; defaults to `false`.
 
 ## `GeolocationWhitelistMiddleware`
 
