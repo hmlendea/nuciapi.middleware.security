@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -17,11 +18,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         [Test]
         public void ProductionFiles_ShouldHaveExactlyOneTypePerFile()
         {
-            string[] csFiles = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs"))
-                .ToArray();
-
-            Assert.That(csFiles, Is.Not.Empty, "No production C# files found");
+            string[] csFiles = GetProductionFiles();
 
             foreach (string file in csFiles)
             {
@@ -42,11 +39,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         [Test]
         public void ProductionFiles_FileNameMustMatchTypeName()
         {
-            string[] csFiles = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs"))
-                .ToArray();
-
-            Assert.That(csFiles, Is.Not.Empty, "No production C# files found");
+            string[] csFiles = GetProductionFiles();
 
             foreach (string file in csFiles)
             {
@@ -73,11 +66,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         [Test]
         public void ProductionFiles_ShouldUseBlockNamespaces()
         {
-            string[] csFiles = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs"))
-                .ToArray();
-
-            Assert.That(csFiles, Is.Not.Empty, "No production C# files found");
+            string[] csFiles = GetProductionFiles();
 
             foreach (string file in csFiles)
             {
@@ -100,11 +89,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         [Test]
         public void ProductionFiles_ShouldNotHaveFileScopedNamespaces()
         {
-            string[] csFiles = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs"))
-                .ToArray();
-
-            Assert.That(csFiles, Is.Not.Empty, "No production C# files found");
+            string[] csFiles = GetProductionFiles();
 
             foreach (string file in csFiles)
             {
@@ -124,11 +109,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         [Test]
         public void ProductionFiles_ShouldNotHaveRegions()
         {
-            string[] csFiles = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs"))
-                .ToArray();
-
-            Assert.That(csFiles, Is.Not.Empty, "No production C# files found");
+            string[] csFiles = GetProductionFiles();
 
             foreach (string file in csFiles)
             {
@@ -148,11 +129,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         [Test]
         public void ProductionFiles_ShouldNotHaveNullableEnableDirective()
         {
-            string[] csFiles = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs"))
-                .ToArray();
-
-            Assert.That(csFiles, Is.Not.Empty, "No production C# files found");
+            string[] csFiles = GetProductionFiles();
 
             foreach (string file in csFiles)
             {
@@ -172,11 +149,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         [Test]
         public void ProductionFiles_ShouldHaveUsingDirectivesOutsideNamespace()
         {
-            string[] csFiles = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs"))
-                .ToArray();
-
-            Assert.That(csFiles, Is.Not.Empty, "No production C# files found");
+            string[] csFiles = GetProductionFiles();
 
             foreach (string file in csFiles)
             {
@@ -197,11 +170,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
         [Test]
         public void ProductionFiles_ShouldNotHaveInlineFullyQualifiedTypes()
         {
-            string[] csFiles = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
-                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs"))
-                .ToArray();
-
-            Assert.That(csFiles, Is.Not.Empty, "No production C# files found");
+            string[] csFiles = GetProductionFiles();
 
             foreach (string file in csFiles)
             {
@@ -211,12 +180,29 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
 
                 var qualifiedNames = root.DescendantNodes()
                     .OfType<QualifiedNameSyntax>()
+                    .Where(q => q.FirstAncestorOrSelf<UsingDirectiveSyntax>() is null)
                     .Where(q => q.Left.ToString().StartsWith("System.") || q.Left.ToString().StartsWith("Microsoft."))
                     .ToArray();
 
                 Assert.That(qualifiedNames.Length, Is.EqualTo(0),
                     $"File {file} must not contain inline fully qualified BCL types (use using directives instead)");
             }
+        }
+
+        private static string[] GetProductionFiles()
+        {
+            // Assembly-level attribute files declare no type or namespace and are a narrowly scoped exception.
+            string assemblyAttributeFile = Path.Combine(ProductionProjectPath, "AssemblyInfo.cs");
+
+            string[] files = Directory.GetFiles(ProductionProjectPath, "*.cs", SearchOption.AllDirectories)
+                .Where(f => !f.Contains("/bin/") && !f.Contains("/obj/") && !f.EndsWith(".g.cs") &&
+                    !f.Equals(assemblyAttributeFile, StringComparison.Ordinal))
+                .OrderBy(f => f, StringComparer.Ordinal)
+                .ToArray();
+
+            Assert.That(files, Is.Not.Empty, "No production C# files found");
+
+            return files;
         }
     }
 }

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj" />
+  <Project Path="NuciAPI.Middleware.Security.ArchitectureTests/NuciAPI.Middleware.Security.ArchitectureTests.csproj" />
+  <Project Path="NuciAPI.Middleware.Security.IntegrationTests/NuciAPI.Middleware.Security.IntegrationTests.csproj" />
+  <Project Path="NuciAPI.Middleware.Security.UnitTests/NuciAPI.Middleware.Security.UnitTests.csproj" />
+</Solution>

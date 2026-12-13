@@ -74,7 +74,7 @@ namespace NuciAPI.Middleware.Security
                 return cachedIsPermitted;
             }
 
-            string countryCode;
+            string? countryCode;
 
             try
             {
@@ -100,7 +100,7 @@ namespace NuciAPI.Middleware.Security
             return isPermitted;
         }
 
-        private async Task<string> GetCountryCodeAsync(
+        private async Task<string?> GetCountryCodeAsync(
             string clientIpAddress,
             CancellationToken cancellationToken)
         {

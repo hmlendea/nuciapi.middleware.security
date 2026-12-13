@@ -7,7 +7,7 @@ The package is a distributable NuGet library consumed inside an ASP.NET Core pro
 ## Build commands
 
 ```bash
-dotnet build NuciAPI.Middleware.Security.sln
+dotnet build NuciAPI.Middleware.Security.slnx
 dotnet pack NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj -c Release --no-restore
 ```
 

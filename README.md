@@ -152,12 +152,12 @@ For the detailed description of how the application handles privacy and personal
 
 ### Setup
 
-Clone the repository and restore the [solution](./NuciAPI.Middleware.Security.sln):
+Clone the repository and restore the [solution](./NuciAPI.Middleware.Security.slnx):
 
 ```bash
 git clone https://github.com/hmlendea/nuciapi.middleware.security.git
 cd nuciapi.middleware.security
-dotnet restore NuciAPI.Middleware.Security.sln
+dotnet restore NuciAPI.Middleware.Security.slnx
 ```
 
 ### Build
@@ -165,7 +165,7 @@ dotnet restore NuciAPI.Middleware.Security.sln
 Compile the solution:
 
 ```bash
-dotnet build NuciAPI.Middleware.Security.sln --no-restore
+dotnet build NuciAPI.Middleware.Security.slnx --no-restore
 ```
 
 Create a local NuGet package:
@@ -179,7 +179,7 @@ dotnet pack NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj -c Re
 Execute the unit tests:
 
 ```bash
-dotnet test NuciAPI.Middleware.Security.sln
+dotnet test NuciAPI.Middleware.Security.slnx
 ```
 
 ### Continuous Integration

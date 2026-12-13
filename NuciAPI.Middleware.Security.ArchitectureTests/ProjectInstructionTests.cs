@@ -37,11 +37,13 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
             foreach (string projectPath in ProjectPaths)
             {
                 XElement project = LoadProject(projectPath);
+                bool isTestProject = Path.GetFileName(projectPath).Contains("Tests", StringComparison.Ordinal);
+                string expectedIsPackable = isTestProject ? "false" : "true";
 
                 Assert.That(GetProperty(project, "ImplicitUsings"), Is.EqualTo("disable"), projectPath);
                 Assert.That(GetProperty(project, "LangVersion"), Is.EqualTo("latest"), projectPath);
                 Assert.That(GetProperty(project, "Nullable"), Is.EqualTo("enable"), projectPath);
-                Assert.That(GetProperty(project, "IsPackable"), Is.EqualTo("false"), projectPath);
+                Assert.That(GetProperty(project, "IsPackable"), Is.EqualTo(expectedIsPackable), projectPath);
             }
         }
 
@@ -68,7 +70,7 @@ namespace NuciAPI.Middleware.Security.ArchitectureTests
                     .Where(name => name is not null)
                     .ToArray()!;
 
-                Assert.That(packageNames, Is.EqualTo(packageNames.OrderBy(name => name, StringComparer.Ordinal)), projectPath);
+                Assert.That(packageNames, Is.EqualTo(packageNames.OrderBy(name => name, StringComparer.OrdinalIgnoreCase)), projectPath);
             }
         }
 

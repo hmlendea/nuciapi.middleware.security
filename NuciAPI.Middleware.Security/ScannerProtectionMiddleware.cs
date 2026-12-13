@@ -325,7 +325,7 @@ namespace NuciAPI.Middleware.Security
                     return true;
                 }
 
-                string body = await ReadRequestBodyAsStringAsync(request);
+                string? body = await ReadRequestBodyAsStringAsync(request);
 
                 if (string.IsNullOrWhiteSpace(queryString) &&
                     string.IsNullOrWhiteSpace(body))
@@ -370,7 +370,7 @@ namespace NuciAPI.Middleware.Security
             return false;
         }
 
-        private static async Task<string> ReadRequestBodyAsStringAsync(HttpRequest request)
+        private static async Task<string?> ReadRequestBodyAsStringAsync(HttpRequest request)
         {
             if (request.Body is null)
             {
