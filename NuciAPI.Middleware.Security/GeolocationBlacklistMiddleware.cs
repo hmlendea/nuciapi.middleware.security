@@ -20,7 +20,7 @@ namespace NuciAPI.Middleware.Security
         private readonly HashSet<string> blockedCountryCodes;
         private readonly bool areRequestsBlockedWhenLookupFails;
 
-        internal GeolocationBlacklistMiddleware(
+        public GeolocationBlacklistMiddleware(
             RequestDelegate next,
             IGeolocationLookup geolocationLookup,
             IMemoryCache memoryCache,

@@ -20,7 +20,7 @@ namespace NuciAPI.Middleware.Security
         private readonly HashSet<string> permittedCountryCodes;
         private readonly bool areRequestsPermittedWhenLookupFails;
 
-        internal GeolocationWhitelistMiddleware(
+        public GeolocationWhitelistMiddleware(
             RequestDelegate next,
             IGeolocationLookup geolocationLookup,
             IMemoryCache memoryCache,

@@ -14,7 +14,7 @@ namespace NuciAPI.Middleware.Security
 {
     internal sealed class ScannerProtectionMiddleware : NuciApiMiddleware
     {
-        internal ScannerProtectionMiddleware(
+        public ScannerProtectionMiddleware(
             RequestDelegate next,
             IMemoryCache memoryCache,
             Func<string, List<string>> hostnameResolver)
