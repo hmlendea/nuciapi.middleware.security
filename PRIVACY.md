@@ -1,6 +1,6 @@
 # Privacy and Personal Data
 
-This document describes how the `NuciAPI.Middleware.Security` package handles personal data when it runs inside a consuming ASP.NET Core host. The package is a self-hostable middleware library, so the operator of the consuming instance controls its configuration, storage, logs, and request handling. The package does not transmit personal data to the project maintainers; optional geolocation whitelisting transmits client IP addresses to the configured provider.
+This document describes how the `NuciAPI.Middleware.Security` package handles personal data when it runs inside a consuming ASP.NET Core host. The package is a self-hostable middleware library, so the operator of the consuming instance controls its configuration, storage, logs, and request handling. The package does not transmit personal data to the project maintainers; optional geolocation whitelisting and blacklisting transmit client IP addresses to the configured provider.
 
 ## 📑 Table of Contents
 
@@ -25,7 +25,7 @@ This document describes how NuciAPI.Middleware.Security at https://github.com/hm
 
 This document covers the `NuciAPI.Middleware.Security` package as published by the project maintainers. The package runs inside a host application that an operator deploys and runs. The operator controls the instance's configuration, local storage, logs, backups, access controls, data preservation, and request handling. The project maintainers do not control, access, or receive data handled by a deployed instance unless the operator configures the instance to send it.
 
-The package does not send telemetry, update checks, crash reports, email, or analytics to the project maintainers. When geolocation whitelisting is enabled, the client IP is sent to the configured `NuciWeb.Geolocation` provider for country resolution. Scanner protection performs hostname resolution through the host's configured DNS resolver as part of normal operation. When an operator configures reverse proxies, load balancers, or monitoring, those components handle request data under the operator's control.
+The package does not send telemetry, update checks, crash reports, email, or analytics to the project maintainers. When geolocation whitelisting or blacklisting is enabled, the client IP is sent to the configured `NuciWeb.Geolocation` provider for country resolution. Scanner protection performs hostname resolution through the host's configured DNS resolver as part of normal operation. When an operator configures reverse proxies, load balancers, or monitoring, those components handle request data under the operator's control.
 
 ## 📥 Data We Handle
 
@@ -39,7 +39,7 @@ The package does not send telemetry, update checks, crash reports, email, or ana
 
 ### Data Received from Integrations
 
-- The package receives country results from the configured geolocation provider and hostname results from the host environment. When geolocation whitelisting is enabled, it sends the client IP address to that provider.
+- The package receives country results from the configured geolocation provider and hostname results from the host environment. When geolocation whitelisting or blacklisting is enabled, it sends the client IP address to that provider.
 
 ## 🧭 Processing and Use
 
@@ -47,6 +47,7 @@ The application processes the data described above for these verified functions:
 - Header validation — client identifier, request identifier, and timestamp headers
 - Replay protection — timestamp header, client identifier, request identifier, and request path, stored as a short-lived nonce
 - Geolocation whitelisting — client IP address sent to the configured geolocation provider, and returned country code, used to permit configured countries
+- Geolocation blacklisting — client IP address sent to the configured geolocation provider, and returned country code, used to block configured countries
 - Scanner protection — request path, query string, selected headers, client hints, user agent, root-request body, client IP address, and resolved hostnames, used to detect recognised scanner signatures and to record a temporary ban
 
 ## 🗄️ Storage, Retention, and Deletion
@@ -55,7 +56,7 @@ Replay nonces and scanner bans are stored in the host process's `IMemoryCache`, 
 
 ## 🔗 External Processing and Integrations
 
-The package does not send data to the project maintainers, analytics providers, or other third parties. Geolocation whitelisting sends client IP addresses to the configured geolocation provider; the provider's privacy policy and retention practices apply. Scanner protection performs hostname resolution through the host's configured DNS resolver, which is part of the host network environment. Any reverse proxy, load balancer, monitoring agent, or log destination that handles request data is configured and controlled by the operator.
+The package does not send data to the project maintainers, analytics providers, or other third parties. Geolocation whitelisting and blacklisting send client IP addresses to the configured geolocation provider; the provider's privacy policy and retention practices apply. Scanner protection performs hostname resolution through the host's configured DNS resolver, which is part of the host network environment. Any reverse proxy, load balancer, monitoring agent, or log destination that handles request data is configured and controlled by the operator.
 
 ## 🛡️ Data Protection and Security
 

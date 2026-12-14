@@ -43,7 +43,7 @@ This package supplies opt-in request protections for ASP.NET Core APIs: required
 
 ## 🌐 System Context
 
-The package executes inside a consumer-owned ASP.NET Core request pipeline. An API client sends HTTP requests to the host application. The host invokes the registered security middleware, which either assigns `403 Forbidden`, throws a validation or replay exception, or forwards the request to subsequent middleware and endpoint logic. When geolocation whitelisting is enabled, the package queries the configured geolocation provider for the client country before forwarding. The package has no database, file store, or independent process.
+The package executes inside a consumer-owned ASP.NET Core request pipeline. An API client sends HTTP requests to the host application. The host invokes the registered security middleware, which either assigns `403 Forbidden`, throws a validation or replay exception, or forwards the request to subsequent middleware and endpoint logic. When geolocation whitelisting or blacklisting is enabled, the package queries the configured geolocation provider for the client country before forwarding. The package has no database, file store, or independent process.
 
 ```mermaid
 flowchart LR
@@ -81,7 +81,8 @@ flowchart TD
 The principal architecture boundaries are:
 - **Composition facade:** `NuciApiMiddlewareSecurityExtensions` exposes service registration and application-pipeline insertion without owning host startup.
 - **Scanner boundary:** Rejects recognised probing patterns and records temporary IP bans before forwarding safe requests.
-- **Geolocation boundary:** Resolves the client IP to a country and forwards only configured countries.
+- **Geolocation whitelist boundary:** Resolves the client IP to a country and forwards only configured countries.
+- **Geolocation blacklist boundary:** Resolves the client IP to a country and blocks configured countries.
 - **Header boundary:** Validates required identifiers and timestamp syntax before forwarding requests.
 - **Replay boundary:** Validates timestamp freshness and claims a composite nonce in the injected cache before forwarding requests.
 - **Consumer boundary:** Owns exception mapping, endpoint behaviour, proxy trust, cache topology, and operational deployment.
@@ -94,6 +95,7 @@ sequenceDiagram
     participant H as ASP.NET Core host
     participant S as Scanner middleware
     participant G as Geolocation whitelist
+    participant B as Geolocation blacklist
     participant V as Header validation
     participant R as Replay protection
     participant M as IMemoryCache
@@ -112,16 +114,23 @@ sequenceDiagram
             G-->>H: Set 403 Forbidden by default
             H-->>C: 403 response
         else Permitted country or configured lookup failure
-            G->>V: Invoke next delegate
-            V->>V: Validate client ID, request ID, timestamp
-            V->>R: Invoke next delegate
-            R->>M: Check and claim nonce
-            alt Stale timestamp or duplicate nonce
-                R-->>H: Throw exception
-                H-->>C: Consumer-defined error response
-            else Accepted request
-                R->>E: Invoke next delegate
-                E-->>C: Endpoint response
+            G->>B: Invoke next delegate
+            B->>B: Resolve client country
+            alt Blocked country or configured lookup failure
+                B-->>H: Set 403 Forbidden
+                H-->>C: 403 response
+            else Not-blocked country or permitted lookup failure
+                B->>V: Invoke next delegate
+                V->>V: Validate client ID, request ID, timestamp
+                V->>R: Invoke next delegate
+                R->>M: Check and claim nonce
+                alt Stale timestamp or duplicate nonce
+                    R-->>H: Throw exception
+                    H-->>C: Consumer-defined error response
+                else Accepted request
+                    R->>E: Invoke next delegate
+                    E-->>C: Endpoint response
+                end
             end
         end
     end
@@ -131,9 +140,10 @@ The principal runtime sequence is:
 1. The consumer host invokes the configured security middleware for each request.
 2. Scanner protection checks an existing IP ban and then normalises and evaluates path, query, selected headers, root-request shape, and resolved hostnames.
 3. Geolocation whitelisting resolves the client IP, rejects non-permitted countries and lookup failures by default, permits failures when configured, and caches successful country decisions.
-4. Header validation reads the required NuciAPI headers and rejects missing or malformed values.
-5. Replay protection parses the timestamp, enforces a plus-or-minus five-minute window, and claims `client ID + request ID + request path` in `IMemoryCache`.
-6. Accepted requests reach the consumer pipeline; blocked requests receive `403`, while validation and replay failures propagate as exceptions to the consumer's error handler.
+4. Geolocation blacklisting resolves the client IP, rejects blocked countries and lookup failures when configured, permits failures by default, and caches successful country decisions.
+5. Header validation reads the required NuciAPI headers and rejects missing or malformed values.
+6. Replay protection parses the timestamp, enforces a plus-or-minus five-minute window, and claims `client ID + request ID + request path` in `IMemoryCache`.
+7. Accepted requests reach the consumer pipeline; blocked requests receive `403`, while validation and replay failures propagate as exceptions to the consumer's error handler.
 
 ## 🧩 Components
 
@@ -142,6 +152,7 @@ The principal runtime sequence is:
 | `NuciApiMiddlewareSecurityExtensions` | Registers cache services and inserts middleware into an `IApplicationBuilder` pipeline. | ASP.NET Core dependency injection and application builder | Static facade; consumer owns invocation and ordering |
 | `ScannerProtectionMiddleware` | Detects scanner signatures, blocks requests, and stores temporary IP bans. | `RequestDelegate`, `IMemoryCache`, hostname resolver, ASP.NET Core request context | One middleware instance in the host pipeline; cache state is process-local |
 | `GeolocationWhitelistMiddleware` | Permits requests only from configured geolocation countries and caches decisions. | `RequestDelegate`, `IGeolocationLookup`, `IMemoryCache`, whitelist settings | One middleware instance in the host pipeline; decision state is process-local |
+| `GeolocationBlacklistMiddleware` | Blocks requests from configured geolocation countries and caches decisions. | `RequestDelegate`, `IGeolocationLookup`, `IMemoryCache`, blacklist settings | One middleware instance in the host pipeline; decision state is process-local |
 | `HeaderValidationMiddleware` | Validates client ID, uppercase GUID request ID, and timestamp syntax. | `RequestDelegate`, NuciAPI middleware header helpers | One middleware instance in the host pipeline; no owned persistent state |
 | `ReplayProtectionMiddleware` | Enforces timestamp freshness and duplicate-request protection. | `RequestDelegate`, `IMemoryCache`, NuciAPI header helpers | One middleware instance in the host pipeline; nonce state is cache-owned |
 | `RequestAlreadyProcessedException` | Represents a duplicate composite nonce. | Base `Exception` | Created per rejected request; consumer owns translation |
@@ -199,7 +210,7 @@ Boundary rules:
 
 ## 💾 Data Architecture
 
-The package owns two transient key-value categories in `IMemoryCache`. It does not persist request data beyond cache expiry and does not define a distributed-cache adapter. Replay entries are created after timestamp validation and expire after five minutes. Scanner bans are created after a detected pattern and expire after ten hours. Cache keys include client-controlled identifiers or IP addresses, so host operators must treat cache contents as security-sensitive operational state.
+The package owns several transient key-value categories in `IMemoryCache`. It does not persist request data beyond cache expiry and does not define a distributed-cache adapter. Replay entries are created after timestamp validation and expire after five minutes. Geolocation decisions are created after a successful lookup and expire after the configured duration. Scanner bans are created after a detected pattern and expire after ten hours. Cache keys include client-controlled identifiers or IP addresses, so host operators must treat cache contents as security-sensitive operational state.
 
 ```mermaid
 flowchart LR
@@ -216,6 +227,7 @@ flowchart LR
 |---------------|-------|----------------------------|--------------------------|
 | Replay nonce | `ReplayProtectionMiddleware` | Boolean value under `nonce:{clientId}:{requestId}:{path}` in `IMemoryCache` | Created on first accepted nonce; absolute expiry is five minutes; local to one process |
 | Geolocation decision | `GeolocationWhitelistMiddleware` | Boolean value under `nuciapi.middleware.geolocation-whitelist:{ip}` in `IMemoryCache` | Created after a successful lookup; configured expiry; local to one process |
+| Geolocation blacklist decision | `GeolocationBlacklistMiddleware` | Boolean value under `nuciapi.middleware.geolocation-blacklist:{ip}` in `IMemoryCache` | Created after a successful lookup; configured expiry; local to one process |
 | Scanner IP ban | `ScannerProtectionMiddleware` | Boolean value under `nuciapi.middleware.banned-ip:{ip}` in `IMemoryCache` | Created on a scanner match; expires after ten hours; local to one process |
 | Request security inputs | Consumer request pipeline | Headers, method, path, query, body, and client IP in `HttpContext` | Read during one request; the scanner temporarily buffers and restores the body for root-request inspection |
 
@@ -228,6 +240,10 @@ flowchart LR
 | `UseNuciApiScannerProtection` | Inbound pipeline | Inserts `ScannerProtectionMiddleware` | Extension facade and consumer pipeline | Scanner matches set `403`; constructor or dependency failures surface during host composition |
 | `UseNuciApiHeaderValidation` | Inbound pipeline | Inserts `HeaderValidationMiddleware` | Extension facade and consumer pipeline | Missing or malformed required headers throw `BadHttpRequestException` |
 | `UseNuciApiReplayProtection` | Inbound pipeline | Inserts `ReplayProtectionMiddleware` | Extension facade and consumer pipeline | Stale timestamps throw `BadHttpRequestException`; duplicate keys throw `RequestAlreadyProcessedException` |
+| `AddNuciApiGeolocationWhitelist` | Inbound registration | Registers `IGeolocationLookup`, whitelist settings, and `IMemoryCache` | Extension facade and consumer composition root | Registration returns the service collection; host owns service-provider failures |
+| `AddNuciApiGeolocationBlacklist` | Inbound registration | Registers `IGeolocationLookup`, blacklist settings, and `IMemoryCache` | Extension facade and consumer composition root | Registration returns the service collection; host owns service-provider failures |
+| `UseNuciApiGeolocationWhitelist` | Inbound pipeline | Inserts `GeolocationWhitelistMiddleware` | Extension facade and consumer pipeline | Non-permitted countries and configured lookup failures set `403`; constructor or dependency failures surface during host composition |
+| `UseNuciApiGeolocationBlacklist` | Inbound pipeline | Inserts `GeolocationBlacklistMiddleware` | Extension facade and consumer pipeline | Blocked countries and configured lookup failures set `403`; constructor or dependency failures surface during host composition |
 | `IMemoryCache` | Bidirectional state integration | Boolean transient entries with fixed absolute expiries | Consumer DI container and individual middleware | Absence permits processing; eviction or process restart removes protection state |
 | Hostname resolver | Outbound lookup from scanner policy | `Func<string, List<string>>`, defaulting to `NetworkUtils.GetHostnames` | Scanner middleware; injectable in tests | Empty results do not block; resolver failure is not translated by the package |
 | Consumer exception handler | Outbound from middleware to host | Maps package exceptions to the API's response contract | Consumer application | The package does not prescribe status mapping; README recommends `400` and typically `409` |
@@ -251,7 +267,7 @@ sequenceDiagram
     R->>E: Forward first valid request
 ```
 
-Header validation requires a client identifier longer than three characters, an uppercase textual GUID request identifier, and a parseable `DateTimeOffset`. Replay protection assumes the same headers are present, rejects timestamps beyond the five-minute absolute difference, and claims the composite key before endpoint execution. The documented consumer order is scanner, geolocation whitelisting, header validation, then replay protection.
+Header validation requires a client identifier longer than three characters, an uppercase textual GUID request identifier, and a parseable `DateTimeOffset`. Replay protection assumes the same headers are present, rejects timestamps beyond the five-minute absolute difference, and claims the composite key before endpoint execution. The documented consumer order is scanner, geolocation whitelisting, geolocation blacklisting, header validation, then replay protection.
 
 ### Replay Rejection
 
@@ -311,10 +327,12 @@ The trust boundary is the incoming HTTP request: all headers, path, query, body,
 | Configuration Area | Source | Responsibility | Override or Secret Policy |
 |--------------------|--------|----------------|---------------------------|
 | Enabled protections | Consumer `IServiceCollection` and `IApplicationBuilder` calls | Selects which cache registration and middleware components participate | No package configuration file or environment override is defined |
-| Middleware order | Consumer application pipeline | Establishes scanner, geolocation, header, replay, and endpoint ordering | Consumer-controlled; recommended order is scanner, geolocation whitelisting, header validation, replay |
+| Middleware order | Consumer application pipeline | Establishes scanner, geolocation, header, replay, and endpoint ordering | Consumer-controlled; recommended order is scanner, geolocation whitelisting, geolocation blacklisting, header validation, replay |
 | Replay window | Compiled policy in `ReplayProtectionMiddleware` | Accepts timestamps within five minutes and expires nonces after five minutes | Requires source change; no runtime setting exists |
 | IP-ban duration and signatures | Compiled policy in `ScannerProtectionMiddleware` | Controls ten-hour bans and deny-list matching | Requires source change; no secret values are defined |
 | Client IP forwarding | Consumer host and reverse-proxy configuration | Determines the address used for scanner bans and hostname lookup | Must be configured by the host; the package does not validate proxy trust |
+| Geolocation whitelist country codes | `GeolocationWhitelistSettings.PermittedCountryCodes` | Permits the configured countries and blocks lookup failures by default | Consumer-supplied at host composition; no package file or environment override |
+| Geolocation blacklist country codes | `GeolocationBlacklistSettings.BlockedCountryCodes` | Blocks the configured countries and permits lookup failures by default | Consumer-supplied at host composition; no package file or environment override |
 
 ### Concurrency and Resource Use
 
@@ -373,10 +391,11 @@ The deployment unit is the consuming ASP.NET Core process; the package is distri
 | Replay key contract | `ReplayProtectionMiddleware` | Uniqueness scope remains client ID + request ID + request path | `ReplayProtectionMiddlewareTests` | Key-shape changes alter duplicate semantics and require explicit compatibility review |
 | Exception contract | `RequestAlreadyProcessedException` | Duplicate requests expose the request ID in the exception message | `RequestAlreadyProcessedExceptionTests` | Consumers may map this exception, so type and semantics require compatibility care |
 | Scanner response contract | `ScannerProtectionMiddleware` | Detected or banned requests return `403` without invoking the next delegate | `ScannerProtectionMiddlewareTests` | Response and ban semantics are externally observable |
+| Geolocation contract | Geolocation whitelisting and blacklisting | Non-permitted or blocked countries return `403`; lookup-failure behaviour is configured per setting | `GeolocationWhitelistMiddlewareTests`, `GeolocationBlacklistMiddlewareTests` | Response semantics are externally observable |
 
 ## ✅ Testing and Verification
 
-The integration test project verifies the registered middleware pipeline, observable HTTP responses, endpoint delegation, validation failures, replay rejection, and scanner bans. The unit test project verifies each middleware's accepted and rejected branches, request delegation, cache-backed duplicate and ban behaviour, hostname resolver substitution, constructor null guards, and the duplicate exception message. The suite does not provide a distributed-cache test, proxy-forwarding integration test, or observability verification. Those remain consumer-level responsibilities.
+The integration test project verifies the registered middleware pipeline, observable HTTP responses, endpoint delegation, validation failures, replay rejection, and scanner bans. The unit test project verifies each middleware's accepted and rejected branches, request delegation, cache-backed duplicate and ban behaviour, geolocation decisions, hostname resolver substitution, constructor null guards, and the duplicate exception message. The suite does not provide a distributed-cache test, proxy-forwarding integration test, or observability verification. Those remain consumer-level responsibilities.
 
 Execute the principal automated verification with:
 

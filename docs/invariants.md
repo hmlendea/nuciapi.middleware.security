@@ -9,6 +9,7 @@
 | Replay key contract | Replay protection | Nonce scoped by `clientId + requestId + path`. |
 | Exception contract | `RequestAlreadyProcessedException` | Base message preserves `requestId`: `Request '{requestId}' has already been processed.` |
 | Geolocation contract | Geolocation whitelisting | Requests from non-permitted countries and lookup failures return HTTP `403 Forbidden` by default; lookup failures can be configured to permit requests. |
+| Geolocation blacklist contract | Geolocation blacklisting | Requests from blocked countries return HTTP `403 Forbidden`; lookup failures permit requests by default and can be configured to block them. |
 | Scanner response contract | Scanner protection | Detected/banned requests return HTTP `403 Forbidden` and do not invoke the next delegate. |
 
 ## Dependency rules

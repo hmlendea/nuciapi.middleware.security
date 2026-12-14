@@ -9,12 +9,27 @@ Per-component deep dives. For component responsibilities and dependencies, see r
 - Public API:
   - `IServiceCollection AddNuciApiGeolocationWhitelist(IServiceCollection services, params string[] permittedCountryCodes)` → registers geolocation lookup, whitelist settings, and memory cache.
   - `IServiceCollection AddNuciApiGeolocationWhitelist(IServiceCollection services, GeolocationWhitelistSettings settings)` → registers geolocation lookup, supplied whitelist settings, and memory cache.
+  - `IServiceCollection AddNuciApiGeolocationBlacklist(IServiceCollection services, params string[] blockedCountryCodes)` → registers geolocation lookup, blacklist settings, and memory cache.
+  - `IServiceCollection AddNuciApiGeolocationBlacklist(IServiceCollection services, GeolocationBlacklistSettings settings)` → registers geolocation lookup, supplied blacklist settings, and memory cache.
   - `IServiceCollection AddNuciApiScannerProtection(IServiceCollection services)` → calls `services.AddMemoryCache()`.
   - `IServiceCollection AddNuciApiReplayProtection(IServiceCollection services)` → calls `services.AddMemoryCache()`.
   - `IApplicationBuilder UseNuciApiGeolocationWhitelist(IApplicationBuilder app)` → `app.UseMiddleware<GeolocationWhitelistMiddleware>()`.
+  - `IApplicationBuilder UseNuciApiGeolocationBlacklist(IApplicationBuilder app)` → `app.UseMiddleware<GeolocationBlacklistMiddleware>()`.
   - `IApplicationBuilder UseNuciApiHeaderValidation(IApplicationBuilder app)` → `app.UseMiddleware<HeaderValidationMiddleware>()`.
   - `IApplicationBuilder UseNuciApiScannerProtection(IApplicationBuilder app)` → `app.UseMiddleware<ScannerProtectionMiddleware>()`.
   - `IApplicationBuilder UseNuciApiReplayProtection(IApplicationBuilder app)` → `app.UseMiddleware<ReplayProtectionMiddleware>()`.
+
+## `GeolocationBlacklistSettings`
+
+- Kind: `public sealed class`.
+- `BlockedCountryCodes`: configured ISO 3166-1 alpha-2 country codes to block.
+- `LookupCacheDuration`: positive duration for caching each IP decision; defaults to one hour.
+- `AreRequestsPermittedWhenLookupFails`: permits requests when the provider fails or returns no country; defaults to `true`.
+
+## `GeolocationBlacklistMiddleware`
+
+- Kind: `internal sealed class`, derives from `NuciApiMiddleware`.
+- Resolves the client IP with `GetClientIpAddress`, looks up its country through `IGeolocationLookup`, caches successful decisions, and returns `403 Forbidden` for blocked countries or lookup failures when `AreRequestsPermittedWhenLookupFails` is `false`.
 
 ## `GeolocationWhitelistSettings`
 
@@ -101,6 +116,7 @@ Per-component deep dives. For component responsibilities and dependencies, see r
 | `HeaderValidationMiddlewareTests.cs` | Valid and invalid client ID, request ID, and timestamp branches; forwarding. |
 | `ReplayProtectionMiddlewareTests.cs` | Timestamp skew, duplicate nonce, forwarding, null guard, expiry. |
 | `GeolocationWhitelistMiddlewareTests.cs` | Permitted and non-permitted countries, lookup failure, cached decisions, and forwarding. |
+| `GeolocationBlacklistMiddlewareTests.cs` | Blocked and non-blocked countries, lookup failure, cached decisions, and forwarding. |
 | `ScannerProtectionMiddlewareTests.cs` | Banned IP short-circuit, `403` paths, safe forwarding, root-request rules, resolver substitution. |
 | `RequestAlreadyProcessedExceptionTests.cs` | Message formatting and request ID preservation. |
 

@@ -9,7 +9,7 @@ This document complements the root [`SECURITY.md`](../SECURITY.md) with implemen
 | Missing or malformed request identifiers | Required-headers validation rejects requests lacking valid `ClientId`, `RequestId`, `Timestamp`. |
 | Replayed requests | Composite nonce (`clientId + requestId + path`) within a five-minute freshness window; duplicates throw. |
 | Scanner probing | Path/query/header/user-agent/client-hint/hostname deny-list matching; banned client IP returns `403` for ten hours. |
-| Country-based access | IP geolocation whitelist forwards configured countries; failed lookups return `403` by default and can be configured to permit requests. |
+| Country-based access | IP geolocation whitelist forwards configured countries; failed lookups return `403` by default and can be configured to permit requests. IP geolocation blacklist blocks configured countries; failed lookups permit requests by default and can be configured to block them. |
 
 ## Threats outside scope
 

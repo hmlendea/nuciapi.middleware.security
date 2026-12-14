@@ -8,7 +8,8 @@ This document deep dives into the library's architecture, complementing the root
 
 - `AddNuciApiScannerProtection` / `AddNuciApiReplayProtection`: register `IMemoryCache` in the consumer service collection.
 - `AddNuciApiGeolocationWhitelist`: registers geolocation lookup, whitelist settings, and `IMemoryCache` in the consumer service collection.
-- `UseNuciApiScannerProtection` / `UseNuciApiGeolocationWhitelist` / `UseNuciApiHeaderValidation` / `UseNuciApiReplayProtection`: insert the corresponding middleware into `IApplicationBuilder`.
+- `AddNuciApiGeolocationBlacklist`: registers geolocation lookup, blacklist settings, and `IMemoryCache` in the consumer service collection.
+- `UseNuciApiScannerProtection` / `UseNuciApiGeolocationWhitelist` / `UseNuciApiGeolocationBlacklist` / `UseNuciApiHeaderValidation` / `UseNuciApiReplayProtection`: insert the corresponding middleware into `IApplicationBuilder`.
 
 ### Registration mechanics
 
@@ -35,6 +36,10 @@ Parses headers without re-validating their format (it assumes header validation 
 ### Geolocation whitelisting
 
 Resolves the client IP via the base `GetClientIpAddress`, queries `IGeolocationLookup` for its ISO 3166-1 alpha-2 country code, and caches successful decisions under `nuciapi.middleware.geolocation-whitelist:{ip}` for the configured duration. Requests whose country is not in the configured whitelist, requests without a usable client IP, failed lookups, and provider errors return `403 Forbidden` by default. Set `AreRequestsPermittedWhenLookupFails` to `true` to permit failed lookups.
+
+### Geolocation blacklisting
+
+Mirrors whitelisting with inverted semantics. Resolves the client IP via the base `GetClientIpAddress`, queries `IGeolocationLookup`, and caches successful decisions under `nuciapi.middleware.geolocation-blacklist:{ip}` for the configured duration. Requests whose country is in the configured blacklist return `403 Forbidden`. Missing client IP, failed lookups, and provider errors permit the request by default; set `AreRequestsPermittedWhenLookupFails` to `false` to block them.
 
 ### Scanner protection
 
@@ -72,7 +77,7 @@ The package maintains no public interfaces or virtual methods. Extension happens
 |------------|-------|
 | Process-local cache | Replay and ban decisions are node-local; not cluster-wide |
 | Fixed windows | Five-minute skew/nonce expiry, ten-hour ban expiry — compiled constants |
-| Consumer-owned ordering | Middleware placement is consumer-controlled (recommended: scanner, geolocation whitelisting, header validation, replay) |
+| Consumer-owned ordering | Middleware placement is consumer-controlled (recommended: scanner, geolocation whitelisting, geolocation blacklisting, header validation, replay) |
 | Deny-list dependence | Scanner recognises enumerated patterns; novel probes may pass, benign traffic may match |
 | Request-body inspection | Root requests buffer and read the body; host limits apply |
 | Exception translation | Invalid/duplicate requests produce exceptions, not package-generated responses |

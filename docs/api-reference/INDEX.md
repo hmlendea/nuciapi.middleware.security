@@ -10,9 +10,12 @@ The public surface is a static extension-method facade plus one public exception
 |--------|------|-----------|
 | `NuciApiMiddlewareSecurityExtensions.AddNuciApiGeolocationWhitelist` | Extension method | `IServiceCollection AddNuciApiGeolocationWhitelist(IServiceCollection services, params string[] permittedCountryCodes)` |
 | `NuciApiMiddlewareSecurityExtensions.AddNuciApiGeolocationWhitelist` | Extension method | `IServiceCollection AddNuciApiGeolocationWhitelist(IServiceCollection services, GeolocationWhitelistSettings settings)` |
+| `NuciApiMiddlewareSecurityExtensions.AddNuciApiGeolocationBlacklist` | Extension method | `IServiceCollection AddNuciApiGeolocationBlacklist(IServiceCollection services, params string[] blockedCountryCodes)` |
+| `NuciApiMiddlewareSecurityExtensions.AddNuciApiGeolocationBlacklist` | Extension method | `IServiceCollection AddNuciApiGeolocationBlacklist(IServiceCollection services, GeolocationBlacklistSettings settings)` |
 | `NuciApiMiddlewareSecurityExtensions.AddNuciApiScannerProtection` | Extension method | `IServiceCollection AddNuciApiScannerProtection(IServiceCollection services)` |
 | `NuciApiMiddlewareSecurityExtensions.AddNuciApiReplayProtection` | Extension method | `IServiceCollection AddNuciApiReplayProtection(IServiceCollection services)` |
 | `NuciApiMiddlewareSecurityExtensions.UseNuciApiGeolocationWhitelist` | Extension method | `IApplicationBuilder UseNuciApiGeolocationWhitelist(IApplicationBuilder app)` |
+| `NuciApiMiddlewareSecurityExtensions.UseNuciApiGeolocationBlacklist` | Extension method | `IApplicationBuilder UseNuciApiGeolocationBlacklist(IApplicationBuilder app)` |
 | `NuciApiMiddlewareSecurityExtensions.UseNuciApiHeaderValidation` | Extension method | `IApplicationBuilder UseNuciApiHeaderValidation(IApplicationBuilder app)` |
 | `NuciApiMiddlewareSecurityExtensions.UseNuciApiScannerProtection` | Extension method | `IApplicationBuilder UseNuciApiScannerProtection(IApplicationBuilder app)` |
 | `NuciApiMiddlewareSecurityExtensions.UseNuciApiReplayProtection` | Extension method | `IApplicationBuilder UseNuciApiReplayProtection(IApplicationBuilder app)` |

@@ -1,14 +1,15 @@
 # Configuration
 
-Geolocation whitelisting is configured by the consumer through `GeolocationWhitelistSettings` or the country-code overload of `AddNuciApiGeolocationWhitelist`. Replay windows, scanner ban duration, and scanner deny-list patterns remain compiled-in constants.
+Geolocation whitelisting and blacklisting are configured by the consumer through `GeolocationWhitelistSettings` / `GeolocationBlacklistSettings` or the country-code overloads of `AddNuciApiGeolocationWhitelist` / `AddNuciApiGeolocationBlacklist`. Replay windows, scanner ban duration, and scanner deny-list patterns remain compiled-in constants.
 
 ## Sources
 
 | Setting | Source | Editable at runtime |
 |---------|--------|---------------------|
 | Permitted country codes | `GeolocationWhitelistSettings.PermittedCountryCodes` | At host composition |
-| Geolocation lookup cache duration | `GeolocationWhitelistSettings.LookupCacheDuration` | At host composition |
-| Geolocation lookup-failure behaviour | `GeolocationWhitelistSettings.AreRequestsPermittedWhenLookupFails` | At host composition |
+| Blocked country codes | `GeolocationBlacklistSettings.BlockedCountryCodes` | At host composition |
+| Geolocation lookup cache duration | `GeolocationWhitelistSettings.LookupCacheDuration` / `GeolocationBlacklistSettings.LookupCacheDuration` | At host composition |
+| Geolocation lookup-failure behaviour | `GeolocationWhitelistSettings.AreRequestsPermittedWhenLookupFails` / `GeolocationBlacklistSettings.AreRequestsPermittedWhenLookupFails` | At host composition |
 | Replay skew / nonce expiry | Compiled `TimeSpan.FromMinutes(5)` | No |
 | IP-ban duration | Compiled `TimeSpan.FromHours(10)` | No |
 | Scanner signatures/deny-list | Compiled `ScannerProtectionMiddleware.cs` constants | No |

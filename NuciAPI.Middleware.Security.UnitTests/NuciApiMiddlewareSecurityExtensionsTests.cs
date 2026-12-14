@@ -57,6 +57,52 @@ namespace NuciAPI.Middleware.UnitTests.Security
                 Throws.ArgumentNullException);
 
         [Test]
+        public void GivenServiceCollection_WhenAddingGeolocationBlacklistWithSettings_ThenRegistersSettingsAndLookup()
+        {
+            ServiceCollection services = new();
+            GeolocationBlacklistSettings settings = new();
+
+            IServiceCollection result = services.AddNuciApiGeolocationBlacklist(settings);
+            ServiceProvider provider = result.BuildServiceProvider();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.SameAs(services));
+                Assert.That(provider.GetService<GeolocationBlacklistSettings>(), Is.SameAs(settings));
+                Assert.That(provider.GetService<IGeolocationLookup>(), Is.TypeOf<GeolocationLookup>());
+                Assert.That(provider.GetService<Microsoft.Extensions.Caching.Memory.IMemoryCache>(), Is.Not.Null);
+            });
+        }
+
+        [Test]
+        public void GivenServiceCollection_WhenAddingGeolocationBlacklistWithCountryCodes_ThenRegistersConfiguration()
+        {
+            ServiceCollection services = new();
+
+            services.AddNuciApiGeolocationBlacklist("IS", "KP");
+
+            GeolocationBlacklistSettings settings = services
+                .BuildServiceProvider()
+                .GetRequiredService<GeolocationBlacklistSettings>();
+
+            Assert.That(settings.BlockedCountryCodes, Is.EquivalentTo(["IS", "KP"]));
+        }
+
+        [Test]
+        public void GivenNullServiceCollection_WhenAddingGeolocationBlacklist_ThenThrowsArgumentNullException()
+            => Assert.That(
+                () => NuciApiMiddlewareSecurityExtensions.AddNuciApiGeolocationBlacklist(
+                    null!,
+                    new GeolocationBlacklistSettings()),
+                Throws.ArgumentNullException);
+
+        [Test]
+        public void GivenNullSettings_WhenAddingGeolocationBlacklist_ThenThrowsArgumentNullException()
+            => Assert.That(
+                () => new ServiceCollection().AddNuciApiGeolocationBlacklist((GeolocationBlacklistSettings)null!),
+                Throws.ArgumentNullException);
+
+        [Test]
         public void GivenServiceCollection_WhenAddingScannerProtection_ThenRegistersMemoryCache()
         {
             IServiceCollection result = new ServiceCollection().AddNuciApiScannerProtection();
