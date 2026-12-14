@@ -4,7 +4,7 @@ This directory contains the documentation knowledge base for the `NuciAPI.Middle
 
 ## Repository summary
 
-`NuciAPI.Middleware.Security` is an ASP.NET Core middleware library that adds opt-in request protections for consuming APIs: required-header validation, short-window replay detection, and scanner or bot blocking with temporary IP bans. The consuming API owns hosting, middleware ordering, exception translation, proxy configuration, and endpoint execution; the package owns policy components and process-local cache state.
+`NuciAPI.Middleware.Security` is an ASP.NET Core middleware library that adds opt-in request protections for consuming APIs: required-header validation, short-window replay detection, geolocation whitelisting or blacklisting, and scanner or bot blocking with temporary IP bans. The consuming API owns hosting, middleware ordering, exception translation, proxy configuration, and endpoint execution; the package owns policy components and process-local cache state.
 
 ## Root document map
 

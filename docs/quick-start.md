@@ -19,11 +19,13 @@ builder.Services.AddControllers();
 builder.Services.AddNuciApiScannerProtection();
 builder.Services.AddNuciApiReplayProtection();
 builder.Services.AddNuciApiGeolocationWhitelist("RO", "IS");
+builder.Services.AddNuciApiGeolocationBlacklist("KP");
 
 WebApplication application = builder.Build();
 
 application.UseNuciApiScannerProtection();
 application.UseNuciApiGeolocationWhitelist();
+application.UseNuciApiGeolocationBlacklist();
 application.UseNuciApiHeaderValidation();
 application.UseNuciApiReplayProtection();
 
@@ -47,7 +49,9 @@ Clients using header validation or replay protection must supply:
 | Timestamp outside ± five minutes | `BadHttpRequestException` propagated to host |
 | Same client ID + request ID + path repeated within five minutes | `RequestAlreadyProcessedException` |
 | Client country not configured | HTTP `403 Forbidden`, pipeline stopped |
-| Geolocation lookup fails | HTTP `403 Forbidden` by default; set `AreRequestsPermittedWhenLookupFails` to `true` to allow the request |
+| Geolocation whitelist lookup fails | HTTP `403 Forbidden` by default; set `AreRequestsPermittedWhenLookupFails` to `true` to allow the request |
+| Client country blocked | HTTP `403 Forbidden`, pipeline stopped |
+| Geolocation blacklist lookup fails | Request allowed by default; set `AreRequestsPermittedWhenLookupFails` to `false` to block it |
 | Scanner signature detected or IP banned | HTTP `403 Forbidden`, pipeline stopped |
 | All checks pass | Request reaches downstream middleware/endpoints |
 

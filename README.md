@@ -48,8 +48,8 @@ Security middleware for ASP.NET Core APIs that validates request headers, reject
 - Reject duplicate requests and timestamps beyond the five-minute acceptance interval.
 - Detect recognised scanner signatures in request paths, query strings, headers, client hints, user agents, and resolved hostnames.
 - Temporarily prohibit scanner clients for ten hours and return HTTP `403 Forbidden`.
-- Permit requests only from configured countries through IP geolocation.
-- Activate header validation, replay protection, scanner protection, and geolocation whitelisting independently in an ASP.NET Core pipeline.
+- Permit requests only from configured countries through IP geolocation, or block requests from configured countries.
+- Activate header validation, replay protection, scanner protection, geolocation whitelisting, and geolocation blacklisting independently in an ASP.NET Core pipeline.
 
 ## 🚀 Usage
 
@@ -64,11 +64,13 @@ builder.Services.AddControllers();
 builder.Services.AddNuciApiScannerProtection();
 builder.Services.AddNuciApiReplayProtection();
 builder.Services.AddNuciApiGeolocationWhitelist("RO", "IS");
+builder.Services.AddNuciApiGeolocationBlacklist("KP");
 
 WebApplication application = builder.Build();
 
 application.UseNuciApiScannerProtection();
 application.UseNuciApiGeolocationWhitelist();
+application.UseNuciApiGeolocationBlacklist();
 application.UseNuciApiHeaderValidation();
 application.UseNuciApiReplayProtection();
 
@@ -79,18 +81,19 @@ application.Run();
 The recommended middleware order is:
 1. Scanner protection, so recognised malicious traffic is rejected early.
 2. Geolocation whitelisting, so non-permitted countries are rejected before endpoint processing.
-3. Header validation, so malformed headers are rejected prior to replay evaluation.
-4. Replay protection, so nonce checks operate on validated identifiers.
+3. Geolocation blacklisting, so explicitly blocked countries are rejected before endpoint processing.
+4. Header validation, so malformed headers are rejected prior to replay evaluation.
+5. Replay protection, so nonce checks operate on validated identifiers.
 
-Header and replay validation throw `BadHttpRequestException` for invalid requests. Duplicate requests throw `RequestAlreadyProcessedException`, while scanner protection and geolocation whitelisting return HTTP `403 Forbidden` when they reject a request. Geolocation lookup failures are blocked by default and can be configured to allow requests. Configure the application's exception handling to map thrown exceptions to the preferred API responses.
+Header and replay validation throw `BadHttpRequestException` for invalid requests. Duplicate requests throw `RequestAlreadyProcessedException`, while scanner protection, geolocation whitelisting, and geolocation blacklisting return HTTP `403 Forbidden` when they reject a request. Geolocation whitelist lookup failures are blocked by default and can be configured to allow requests, while geolocation blacklist lookup failures permit requests by default and can be configured to block them. Configure the application's exception handling to map thrown exceptions to the preferred API responses.
 
 Clients using header or replay protection must supply the headers documented in [Data Formats and Protocols](#data-formats-and-protocols).
 
 ## ⚠️ Known Limitations
 
 - Replay nonces and scanner bans use process-local `IMemoryCache`; multiple application instances do not share this state.
-- Scanner protection and geolocation whitelisting depend on accurate client IP resolution, so reverse proxy forwarding must be configured correctly.
-- Protection intervals and scanner signatures are fixed by the package; geolocation country codes, lookup cache duration, and lookup-failure behaviour are consumer-configured. Lookup failures are blocked by default.
+- Scanner protection, geolocation whitelisting, and geolocation blacklisting depend on accurate client IP resolution, so reverse proxy forwarding must be configured correctly.
+- Protection intervals and scanner signatures are fixed by the package; geolocation country codes, lookup cache duration, and lookup-failure behaviour are consumer-configured. Whitelist lookup failures are blocked by default; blacklist lookup failures permit requests by default.
 
 ## 📦 Installation
 
@@ -140,7 +143,7 @@ For the detailed description of how the application handles privacy and personal
 |------|---------|---------|-----------|----------|
 | Client identifier, request identifier, and request path | Detect replayed requests | Process-local `IMemoryCache` | Five minutes | No, when replay protection is active |
 | Client IP address | Resolve country and enforce temporary scanner bans | Geolocation provider and process-local `IMemoryCache` | Provider-defined and ten hours | No, when the relevant protection is active |
-| Geolocation country decision | Enforce configured country access | Process-local `IMemoryCache` | Configured cache duration | No, when geolocation whitelisting is active |
+| Geolocation country decision | Enforce configured country access | Process-local `IMemoryCache` | Configured cache duration | No, when geolocation whitelisting or blacklisting is active |
 | Selected headers and root-request body | Evaluate scanner signatures and vacant root requests | Not persisted by this package | Request lifetime | No, when scanner protection is active |
 
 ## 🛠️ Development
@@ -231,9 +234,9 @@ The solution separates the distributable middleware library from its NUnit test 
 ### Projects and Packages
 
 | Project | Type | Purpose |
-|---------|------|---------|scanner protection, and geolocation whitelisting
-| [NuciAPI.Middleware.Securi
-| [NuciAPI.Middleware.Security](./NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj) | NuGet library | Implements header validation, replay protection, scanner protection, and geolocation whitelistingies dependency rules and project/source file conventions. |
+|---------|------|---------|
+| [NuciAPI.Middleware.Security](./NuciAPI.Middleware.Security/NuciAPI.Middleware.Security.csproj) | NuGet library | Implements header validation, replay protection, scanner protection, geolocation whitelisting, and geolocation blacklisting. |
+| [NuciAPI.Middleware.Security.ArchitectureTests](./NuciAPI.Middleware.Security.ArchitectureTests/NuciAPI.Middleware.Security.ArchitectureTests.csproj) | NUnit architecture test project | Verifies dependency rules and project/source file conventions. |
 | [NuciAPI.Middleware.Security.IntegrationTests](./NuciAPI.Middleware.Security.IntegrationTests/NuciAPI.Middleware.Security.IntegrationTests.csproj) | NUnit integration test project | Verifies the hosted middleware pipeline, HTTP responses, validation, replay protection, scanner bans, and endpoint delegation. |
 | [NuciAPI.Middleware.Security.UnitTests](./NuciAPI.Middleware.Security.UnitTests/NuciAPI.Middleware.Security.UnitTests.csproj) | NUnit test project | Verifies middleware registration, validation, replay detection, and scanner filtering. |
 
@@ -249,7 +252,7 @@ The solution separates the distributable middleware library from its NUnit test 
 
 ## 🏗️ Architecture
 
-NuciAPI.Middleware.Security is an ASP.NET Core middleware pipeline library composed of independent scanner, geolocation-whitelisting, header-validation, and replay-protection components backed by process-local `IMemoryCache` state, with consumers owning host composition, middleware ordering, and exception translation.
+NuciAPI.Middleware.Security is an ASP.NET Core middleware pipeline library composed of independent scanner, geolocation-whitelisting, geolocation-blacklisting, header-validation, and replay-protection components backed by process-local `IMemoryCache` state, with consumers owning host composition, middleware ordering, and exception translation.
 
 See the [Architecture Documentation](./ARCHITECTURE.md) for the system context, principal components, runtime processes, ownership boundaries, dependencies, constraints, and extension points.
 

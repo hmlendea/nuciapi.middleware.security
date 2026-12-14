@@ -6,6 +6,10 @@ User-facing security behaviours and end-to-end request flows.
 
 When enabled, the middleware resolves the request client IP through `NuciWeb.Geolocation`, caches successful country decisions for the configured duration, and forwards requests whose ISO 3166-1 alpha-2 country code is configured. Missing IP addresses, unsuccessful lookups, provider errors, and non-permitted countries return HTTP `403 Forbidden` by default. Set `AreRequestsPermittedWhenLookupFails` to `true` to permit requests when the lookup fails.
 
+## Geolocation blacklist behaviour
+
+When enabled, the middleware resolves the request client IP through `NuciWeb.Geolocation`, caches successful country decisions for the configured duration, and returns HTTP `403 Forbidden` for requests whose ISO 3166-1 alpha-2 country code is blocked. Missing IP addresses, unsuccessful lookups, and provider errors permit the request by default; set `AreRequestsPermittedWhenLookupFails` to `false` to block them.
+
 ## Header validation behaviour
 
 A request must supply `ClientId`, `RequestId`, and `Timestamp` headers such that:
@@ -39,8 +43,9 @@ Requests matching recognised scanner signatures return HTTP `403 Forbidden` and 
 
 1. Scanner protection first — rejects malicious traffic early.
 2. Geolocation whitelisting — rejects non-permitted countries before endpoint processing.
-3. Header validation — rejects malformed headers before replay evaluation.
-4. Replay protection — nonce checks on validated identifiers.
+3. Geolocation blacklisting — rejects blocked countries before endpoint processing.
+4. Header validation — rejects malformed headers before replay evaluation.
+5. Replay protection — nonce checks on validated identifiers.
 
 ## End-to-end flow: cleaned request
 
@@ -57,6 +62,13 @@ Client request -> Scanner check (passes) -> Header validation (passes)
 -> Host exception handler -> Client error response
 ```
 
+## End-to-end flow: geolocation blacklist blocked request
+
+```
+Client request -> Scanner check (passes) -> GeolocationBlacklist (country blocked)
+-> Response 403 Forbidden (pipeline stops; downstream not invoked)
+```
+
 ## End-to-end flow: scanner blocked request
 
 ```
@@ -69,6 +81,8 @@ Client request -> Scanner check (match or banned IP) -> HTTP 403 Forbidden
 | Middleware | Public constructor | Internal constructor | Throws/returns |
 |------------|--------------------|----------------------|----------------|
 | `HeaderValidationMiddleware` | `NuciApiMiddleware(next)` | - | `BadHttpRequestException` |
+| `GeolocationWhitelistMiddleware` | - | `(next, IGeolocationLookup, IMemoryCache, GeolocationWhitelistSettings)` | HTTP `403 Forbidden` |
+| `GeolocationBlacklistMiddleware` | - | `(next, IGeolocationLookup, IMemoryCache, GeolocationBlacklistSettings)` | HTTP `403 Forbidden` |
 | `ReplayProtectionMiddleware` | - | `- (next, IMemoryCache)` | `BadHttpRequestException`, `RequestAlreadyProcessedException` |
 | `ScannerProtectionMiddleware` | `(next, IMemoryCache)` | `(next, IMemoryCache, Func<string,List<string>>)` | HTTP `403 Forbidden` |
 

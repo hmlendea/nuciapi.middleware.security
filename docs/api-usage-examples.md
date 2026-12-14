@@ -31,6 +31,13 @@ Client -> Scanner (safe) -> GeolocationWhitelist (country not permitted or looku
 -> Response 403 Forbidden (pipeline stops; downstream not invoked).
 ```
 
+## Flow: geolocation blacklist block
+
+```
+Client -> Scanner (safe) -> GeolocationBlacklist (country blocked or lookup failure configured to block)
+-> Response 403 Forbidden (pipeline stops; downstream not invoked).
+```
+
 ## Flow: scanner block
 
 ```

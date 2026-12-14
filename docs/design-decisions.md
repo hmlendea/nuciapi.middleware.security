@@ -10,11 +10,11 @@ The scanner is an enumerated deny-list of resource paths, query forms, client si
 
 ## Middleware splitting
 
-Scanner, geolocation whitelisting, header validation, and replay protection are separate middleware (`UseNuciApiScannerProtection`, `UseNuciApiGeolocationWhitelist`, `UseNuciApiHeaderValidation`, `UseNuciApiReplayProtection`) so consumers can enable each independently. Ordering is consumer-controlled; the recommended order is scanner → geolocation whitelisting → header validation → replay protection.
+Scanner, geolocation whitelisting, geolocation blacklisting, header validation, and replay protection are separate middleware (`UseNuciApiScannerProtection`, `UseNuciApiGeolocationWhitelist`, `UseNuciApiGeolocationBlacklist`, `UseNuciApiHeaderValidation`, `UseNuciApiReplayProtection`) so consumers can enable each independently. Ordering is consumer-controlled; the recommended order is scanner → geolocation whitelisting → geolocation blacklisting → header validation → replay protection.
 
 ## Consumer-configured geolocation whitelist
 
-The permitted countries and lookup cache duration live in `GeolocationWhitelistSettings` supplied by the consumer, since only the consuming API knows which countries it serves. Rationale: a configurable location policy without hard-coding country lists in the package. Trade-off: the package depends on `NuciWeb.Geolocation` and performs an external lookup per uncached IP.
+The permitted countries and lookup cache duration live in `GeolocationWhitelistSettings` supplied by the consumer, since only the consuming API knows which countries it serves. The blocked countries live in `GeolocationBlacklistSettings`. Rationale: a configurable location policy without hard-coding country lists in the package. Trade-off: the package depends on `NuciWeb.Geolocation` and performs an external lookup per uncached IP.
 
 ## Fixed policy windows
 

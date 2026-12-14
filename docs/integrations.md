@@ -5,7 +5,7 @@
 | Integration | Compatibility | Purpose | Required |
 |-------------|---------------|---------|----------|
 | `NuciAPI.Middleware` | 2.0.2 | Base middleware contract and `NuciApiHeaderNames` header names | Yes |
-| `NuciWeb.Geolocation` | 1.0.0 | Client-IP country lookup via `IGeolocationLookup` | Yes (when geolocation whitelisting is enabled) |
+| `NuciWeb.Geolocation` | 1.0.0 | Client-IP country lookup via `IGeolocationLookup` | Yes (when geolocation whitelisting or blacklisting is enabled) |
 | `NuciWeb.HTTP` | 1.7.3 | Default client-IP hostname resolution via `NetworkUtils.GetHostnames` | Yes (public constructor path) |
 | ASP.NET Core | net10.0 | Middleware pipeline, `HttpContext`, `IMemoryCache`, DI | Yes |
 | `IMemoryCache` | process-local | Replay nonce + IP ban storage | Yes |
@@ -17,7 +17,7 @@ The library performs no authentication or authorisation. It validates structural
 
 ## External integrations not used
 
-- No database, message bus, observability sink, or logging provider is configured by the package. Geolocation whitelisting uses the configured `NuciWeb.Geolocation` HTTP provider.
+- No database, message bus, observability sink, or logging provider is configured by the package. Geolocation whitelisting and blacklisting use the configured `NuciWeb.Geolocation` HTTP provider.
 - Package does not transmit personal data to maintainers; geolocation requests send client IP addresses to the configured provider (see root `PRIVACY.md`).
 
 ## Integration boundaries

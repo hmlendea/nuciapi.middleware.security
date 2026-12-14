@@ -23,6 +23,7 @@ dotnet build NuciAPI.Middleware.Security.slnx
 - Header validation (valid and each invalid case).
 - Replay protection (skew, duplicate, expiry, null guard, forwarding).
 - Geolocation whitelisting (permitted and non-permitted countries, configurable lookup-failure behaviour, cached decisions, and safe forwarding).
+- Geolocation blacklisting (blocked and non-blocked countries, configurable lookup-failure behaviour, cached decisions, and safe forwarding).
 - Scanner protection (banned-IP short-circuit, resource/query/path/header/user-agent/client-hint rules, root-request special-case, hostname blocking, safe forwarding).
 - `RequestAlreadyProcessedException` message.
 - Architecture and project conventions.
